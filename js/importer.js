@@ -226,8 +226,12 @@ export function parseChapterFromText(input) {
     candidates.push(m[1].trim());
   }
 
-  const firstBrace = text.indexOf('{');
+  const jsonStartMatch = text.match(/\{\s*"/);
   const lastBrace = text.lastIndexOf('}');
+  if (jsonStartMatch && lastBrace > jsonStartMatch.index) {
+    candidates.push(text.slice(jsonStartMatch.index, lastBrace + 1));
+  }
+  const firstBrace = text.indexOf('{');
   if (firstBrace !== -1 && lastBrace > firstBrace) {
     candidates.push(text.slice(firstBrace, lastBrace + 1));
   }
