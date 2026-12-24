@@ -5,7 +5,7 @@
  *  - sync/progress.json
  */
 
-const BIND_PREFIX = 'STUDY1:';
+const BIND_PREFIX = 'STUDY1-';
 
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
@@ -42,11 +42,11 @@ export function encodeBindingCode(config) {
 
 export function decodeBindingCode(raw) {
   const trimmed = (raw || '').trim();
-  const idx = trimmed.indexOf(BIND_PREFIX);
-  if (idx === -1) {
-    throw new Error('口令格式不对，请确认完整复制了 STUDY1: 开头的口令');
+  const match = trimmed.match(/study1\s*[-:：]\s*([A-Za-z0-9+/=_-]+)/i);
+  if (!match) {
+    throw new Error('口令格式不对，请确认完整复制了绑定口令');
   }
-  const tokenStr = trimmed.slice(idx + BIND_PREFIX.length).split(/\s+/)[0];
+  const tokenStr = match[1];
   let obj;
   try {
     obj = JSON.parse(base64ToUtf8(tokenStr));

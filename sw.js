@@ -1,4 +1,4 @@
-const CACHE_NAME = 'study-pwa-v1.0.0';
+const CACHE_NAME = 'study-pwa-v1.0.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -38,40 +38,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML & JSON data so app updates come through when online,
-  // with seamless offline fallback from cache.
-  if (
-    event.request.mode === 'navigate' ||
-    url.pathname.endsWith('.json') ||
-    url.pathname.endsWith('.html')
-  ) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(event.request).then((m) => m || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for CSS/JS/icons
+  // Network-first with seamless offline cache fallback so updates apply immediately when online
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((m) => m || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });

@@ -1453,7 +1453,7 @@ function openSyncConfigSheet() {
     <div class="field">
       <label class="field-label">粘贴绑定口令（对方发给你的话直接贴这里）</label>
       <div class="bind-row" style="margin-top:0;">
-        <input type="text" class="text-input" id="scBindCode" placeholder="STUDY1:..." />
+        <input type="text" class="text-input" id="scBindCode" placeholder="STUDY1-..." />
         <button class="btn btn-sm btn-primary" id="scApplyBind">绑定</button>
       </div>
     </div>
