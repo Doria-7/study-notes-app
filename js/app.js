@@ -1102,7 +1102,7 @@ function renderLibraryView() {
         <h2 class="lib-card-title">云端同步</h2>
         <span class="status-badge">
           <span class="status-dot ${cfg ? 'online' : ''}"></span>
-          ${cfg ? escapeHtml(cfg.repo) : '未绑定'}
+          ${cfg ? `${escapeHtml(cfg.repo)} (${escapeHtml(cfg.branch || 'main')})` : '未绑定'}
         </span>
       </div>
 

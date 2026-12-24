@@ -27,12 +27,16 @@ function base64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+function cleanAscii(str) {
+  return String(str || '').replace(/[^\x21-\x7E]/g, '').trim();
+}
+
 export function encodeBindingCode(config) {
   const payload = {
-    o: (config.owner || '').trim(),
-    r: (config.repo || '').trim(),
-    b: (config.branch || 'main').trim() || 'main',
-    t: (config.token || '').trim()
+    o: cleanAscii(config.owner),
+    r: cleanAscii(config.repo),
+    b: cleanAscii(config.branch) || 'main',
+    t: cleanAscii(config.token)
   };
   if (!payload.o || !payload.r || !payload.t) {
     throw new Error('请填完整用户名、数据仓库名和令牌');
@@ -41,7 +45,7 @@ export function encodeBindingCode(config) {
 }
 
 export function decodeBindingCode(raw) {
-  const trimmed = (raw || '').trim();
+  const trimmed = String(raw || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
   const match = trimmed.match(/study1\s*[-:：]\s*([A-Za-z0-9+/=_-]+)/i);
   if (!match) {
     throw new Error('口令格式不对，请确认完整复制了绑定口令');
@@ -57,19 +61,31 @@ export function decodeBindingCode(raw) {
     throw new Error('口令缺少必要信息');
   }
   return {
-    owner: String(obj.o).trim(),
-    repo: String(obj.r).trim(),
-    branch: String(obj.b || 'main').trim(),
-    token: String(obj.t).trim()
+    owner: cleanAscii(obj.o),
+    repo: cleanAscii(obj.r),
+    branch: cleanAscii(obj.b) || 'main',
+    token: cleanAscii(obj.t)
   };
 }
 
+async function parseErrorDetail(res) {
+  try {
+    const j = await res.json();
+    if (j && j.message) return j.message;
+  } catch {}
+  return '';
+}
+
 async function githubFetch(config, path, options = {}) {
-  const url = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/${path}`;
+  const owner = cleanAscii(config.owner);
+  const repo = cleanAscii(config.repo);
+  const token = cleanAscii(config.token);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
   const res = await fetch(url, {
+    cache: 'no-store',
     ...options,
     headers: {
-      Authorization: `Bearer ${config.token}`,
+      Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       ...(options.headers || {})
@@ -79,16 +95,23 @@ async function githubFetch(config, path, options = {}) {
 }
 
 async function readRemoteJson(config, path) {
-  const queryPath = `${path}?ref=${encodeURIComponent(config.branch || 'main')}&_t=${Date.now()}`;
+  const branch = cleanAscii(config.branch) || 'main';
+  const queryPath = `${path}?ref=${encodeURIComponent(branch)}`;
   const res = await githubFetch(config, queryPath, { method: 'GET' });
   if (res.status === 404) {
     return { exists: false, sha: null, data: null };
   }
-  if (res.status === 401 || res.status === 403) {
-    throw new Error('令牌无效或没有写入该仓库的权限');
+  if (res.status === 401) {
+    const detail = await parseErrorDetail(res);
+    throw new Error(`令牌无效(401)${detail ? '：' + detail : ''}，请重新绑定最新令牌`);
+  }
+  if (res.status === 403) {
+    const detail = await parseErrorDetail(res);
+    throw new Error(`无权访问(403)${detail ? '：' + detail : ''}`);
   }
   if (!res.ok) {
-    throw new Error(`连接 GitHub 失败 (${res.status})`);
+    const detail = await parseErrorDetail(res);
+    throw new Error(`读取失败(${res.status})${detail ? '：' + detail : ''}`);
   }
   const meta = await res.json();
   if (!meta.content) {
@@ -106,7 +129,7 @@ async function writeRemoteJson(config, path, data, sha, message) {
   const body = {
     message,
     content: utf8ToBase64(JSON.stringify(data, null, 2)),
-    branch: config.branch || 'main'
+    branch: cleanAscii(config.branch) || 'main'
   };
   if (sha) body.sha = sha;
   const res = await githubFetch(config, path, {
@@ -119,19 +142,21 @@ async function writeRemoteJson(config, path, data, sha, message) {
     err.code = 409;
     throw err;
   }
-  if (res.status === 401 || res.status === 403) {
-    throw new Error('令牌权限不足，请检查仓库 Contents 读写权限');
+  if (res.status === 401) {
+    const detail = await parseErrorDetail(res);
+    throw new Error(`令牌无效(401)${detail ? '：' + detail : ''}`);
+  }
+  if (res.status === 403) {
+    const detail = await parseErrorDetail(res);
+    throw new Error(`写入被拒(403)${detail ? '：' + detail : ''}`);
   }
   if (res.status === 404) {
-    throw new Error('找不到目标仓库或分支，请检查仓库名和分支名');
+    const detail = await parseErrorDetail(res);
+    throw new Error(`找不到仓库或分支(404)${detail ? '：' + detail : ''}`);
   }
   if (!res.ok) {
-    let detail = '';
-    try {
-      const j = await res.json();
-      detail = j.message ? `: ${j.message}` : '';
-    } catch {}
-    throw new Error(`同步上传失败 (${res.status})${detail}`);
+    const detail = await parseErrorDetail(res);
+    throw new Error(`同步上传失败(${res.status})${detail ? '：' + detail : ''}`);
   }
   return await res.json();
 }
@@ -236,16 +261,24 @@ export async function syncWithGitHub(config, localChapters, localProgress) {
 }
 
 export async function verifyGitHubConfig(config) {
-  const url = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}`;
+  const owner = cleanAscii(config.owner);
+  const repo = cleanAscii(config.repo);
+  const token = cleanAscii(config.token);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
-      Authorization: `Bearer ${config.token}`,
+      Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28'
     }
   });
-  if (res.status === 401) throw new Error('令牌无效或已过期');
-  if (res.status === 404) throw new Error('找不到仓库，请检查用户名、仓库名或令牌权限');
+  if (res.status === 401) throw new Error('令牌无效或已过期 (401)');
+  if (res.status === 403) {
+    const d = await parseErrorDetail(res);
+    throw new Error(`权限不足 (403)${d ? '：' + d : ''}`);
+  }
+  if (res.status === 404) throw new Error('找不到仓库，请检查用户名、仓库名或令牌是否勾选了该仓库 (404)');
   if (!res.ok) throw new Error(`验证失败 (${res.status})`);
   return await res.json();
 }
