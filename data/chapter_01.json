@@ -1,0 +1,672 @@
+{
+  "id": "fg_ch1",
+  "subject": "法规",
+  "title": "第一章 建设工程监理制度",
+  "subtitle": "2027监理工程师 · 考点精讲 · 练习与真题",
+  "builtIn": true,
+  "updatedAt": 1766530000000,
+  "kaodian": [
+    {
+      "id": "c1_k1",
+      "module": "模块一 · 建设工程监理概述",
+      "code": "考点 1",
+      "title": "建设工程监理的涵义、相关服务与总则要求",
+      "keywords": [
+        "考点",
+        "1",
+        "建设工程监理的涵义、相关服务与总则要求",
+        "施工阶段",
+        "相关服务",
+        "勘察",
+        "设计",
+        "保修",
+        "书面形式",
+        "1.0.3",
+        "1.0.4",
+        "1.0.5",
+        "1.0.7",
+        "1.0.8",
+        "1.0.9",
+        "2.0.1",
+        "2.0.2",
+        "三控两管一协调",
+        "安全生产",
+        "法定职责"
+      ],
+      "bodyHtml": "<div class=\"table-wrap\"><table>\n                        <thead><tr><th style=\"width:18%;\">五维拆解</th><th style=\"width:52%;\">核心知识点说明</th><th style=\"width:30%;\">常考命题陷阱</th></tr></thead>\n                        <tbody>\n                          <tr><td><strong>1. 行为主体</strong></td><td>取得相应资质证书的<span class=\"cloze\">工程监理单位（法人）</span>，不同于政府行政监督管理，也不同于监理工程师个人行为。</td><td>偷换为“政府派驻”或“注册监理工程师个人”。</td></tr>\n                          <tr><td><strong>2. 服务对象</strong></td><td><span class=\"cloze\">建设单位</span>（委托方）；实施前提是建设单位委托并以<span class=\"cloze\">书面形式</span>订立监理合同。</td><td>忽视“书面形式”，或认为施工单位可委托监理。</td></tr>\n                          <tr><td><strong>3. 实施依据</strong></td><td><span class=\"cloze\">法律法规、工程建设标准、勘察设计文件、合同</span>（含监理合同以及相关的施工、采购合同等）。</td><td>误以为“合同”仅指建设工程监理合同。</td></tr>\n                          <tr><td><strong>4. 实施阶段</strong></td><td>严格意义上的“建设工程监理”仅针对<span class=\"cloze\">施工阶段</span>；勘察、设计、保修等阶段称为<span class=\"cloze\">“相关服务”</span>。</td><td>看到设计/保修阶段却称为“建设工程监理”。</td></tr>\n                          <tr><td><strong>5. 基本职责</strong></td><td><span class=\"cloze\">三控两管一协调 + 安全生产管理法定职责</span>（质量、造价、进度控制；合同、信息管理；相关方协调；安全管理法定职责）。</td><td>认为“合同未约定安全职责就可以不履行”。</td></tr>\n                        </tbody>\n                    </table></div>\n<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：《建设工程监理规范》（GB/T 50319—2013）第 1.0.3—1.0.9、2.0.1—2.0.2 条</div><p><strong>1.0.3：</strong>实施建设工程监理前，建设单位应委托具有相应资质的工程监理单位，并以<span class=\"cloze\">书面形式</span>与工程监理单位订立建设工程监理合同，合同中应包括监理工作的范围、内容、服务期限和酬金，以及双方的义务、违约责任等相关条款。在委托建设工程监理时，可将工程勘察、设计、保修阶段等相关服务一并委托。</p><p><strong>1.0.4：</strong>工程开工前，建设单位应将<span class=\"cloze\">工程监理单位的名称，监理的范围、内容和权限及总监理工程师的姓名书面通知施工单位</span>。</p><p><strong>1.0.5：</strong>在建设工程监理工作范围内，建设单位与施工单位之间涉及施工合同的联系活动，<span class=\"cloze\">应通过工程监理单位进行</span>。</p><p><strong>1.0.6：</strong>实施建设工程监理应遵循下列主要依据：1. 法律法规及工程建设标准……<span style=\"color:var(--muted);\">（注：其余分项编号请对照纸质规范核验。）</span></p><p><strong>1.0.7：</strong>建设工程监理应实行<span class=\"cloze\">总监理工程师负责制</span>。</p><p><strong>1.0.8：</strong>建设工程监理<span class=\"cloze\">宜实施信息化管理</span>。</p><p><strong>1.0.9：</strong>工程监理单位应<span class=\"cloze\">公平、独立、诚信、科学</span>地开展建设工程监理与相关服务活动。</p><p><strong>2.0.1（建设工程监理）：</strong>工程监理单位受建设单位委托，根据法律法规、工程建设标准、勘察设计文件及合同，在<span class=\"cloze\">施工阶段</span>对建设工程质量、造价、进度进行控制，对合同、信息进行管理，对工程建设相关方的关系进行协调，并履行建设工程安全生产管理法定职责的服务活动。</p><p><strong>2.0.2（相关服务）：</strong>工程监理单位受建设单位委托，按照建设工程监理合同约定，在建设工程<span class=\"cloze\">勘察、设计、保修等阶段</span>提供的服务活动。</p></div>\n<div class=\"box box-teach\" id=\"c1_k1_tq_0\"><div class=\"box-title\">💡 以题促学（单选）：涵义、阶段与法定职责</div><p style=\"font-weight:600;\">根据《建设工程监理规范》，关于建设工程监理的说法，正确的是（　　）。</p><ul class=\"mini-opts\"><li class=\"mini-opt\" data-key=\"A\" onclick=\"selectMiniOpt('c1_k1_tq_0', 'A', false)\"><span>A. 工程监理单位在工程勘察、设计、保修阶段提供的服务属于狭义的建设工程监理</span></li><li class=\"mini-opt\" data-key=\"B\" onclick=\"selectMiniOpt('c1_k1_tq_0', 'B', false)\"><span>B. 建设工程监理的实施主体是建设单位委托的注册监理工程师个人</span></li><li class=\"mini-opt\" data-key=\"C\" onclick=\"selectMiniOpt('c1_k1_tq_0', 'C', false)\"><span>C. 工程监理单位开展监理工作的依据包括法律法规、工程建设标准、勘察设计文件及合同</span></li><li class=\"mini-opt\" data-key=\"D\" onclick=\"selectMiniOpt('c1_k1_tq_0', 'D', false)\"><span>D. 若监理合同中未约定安全生产管理职责，监理单位即可不履行该项职责</span></li></ul><div class=\"mini-actions js-only\">  <button class=\"btn btn-primary\" onclick=\"checkMiniQ('c1_k1_tq_0', 'C')\">核对答案</button>  <button class=\"btn\" onclick=\"resetMiniQ('c1_k1_tq_0')\">重选</button>  <span class=\"mini-status\" id=\"c1_k1_tq_0_status\" style=\"font-size:13px;font-weight:700;\"></span></div><details class=\"ans-details\" id=\"c1_k1_tq_0_exp\">  <summary>查看参考答案与破题点拨</summary>  <div class=\"ans-body\"><strong>参考答案：C</strong><br/><strong>【本题考查】</strong>GB/T 50319—2013 第2.0.1、2.0.2条：建设工程监理的涵义、行为主体、实施依据与阶段划分。<br/><strong>【逐项解析】</strong><br/>• <strong>A 错（相关服务）：</strong>勘察、设计、保修等阶段提供的服务属于“相关服务”（第2.0.2条）；只有<strong>施工阶段</strong>才属于狭义“建设工程监理”（第2.0.1条）。<br/>• <strong>B 错（行为主体）：</strong>建设工程监理的实施主体是依法取得相应资质证书的<strong>工程监理单位（法人）</strong>，既不是政府行政监督部门，也不是注册监理工程师个人。<br/>• <strong>C 对（四大依据）：</strong>依据包括法律法规、工程建设标准、勘察设计文件及合同（口诀：法、标、图、约）。<br/>• <strong>D 错（法定职责）：</strong>安全生产管理职责是《安全生产管理条例》赋予的<strong>法定职责</strong>，即使监理合同未作约定也必须履行。<br/><strong>【关联拓展】</strong>“合同”不仅指建设工程监理合同，还包括与所监理工程相关的施工合同、材料设备采购合同等。</div></details></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 1 速记口诀</div><p><strong>• 四大依据：</strong><span class=\"cloze\">法、标、图、约</span>（法律法规、工程建设标准、勘察设计文件、合同）。</p><p><strong>• 阶段切分：</strong>一阶段 + 一延伸——<span class=\"cloze\">施工阶段 = 建设工程监理；勘察、设计、保修等阶段 = 相关服务</span>。</p><p><strong>• 职责公式：</strong><span class=\"cloze\">三控（质/造/进）+ 两管（合/信）+ 一协调（相关方）+ 一法定（安全生产管理法定职责）</span>。</p><p><strong>• 规范总则条号速记：</strong>1.0.3 签书面合同 → 1.0.4 书面通知施工方（含总监姓名）→ 1.0.5 合同联系通过监理 → 1.0.7 总监负责制 → 1.0.8 宜信息化 → 1.0.9 公平、独立、诚信、科学。</p></div>"
+    },
+    {
+      "id": "c1_k2",
+      "module": "模块一 · 建设工程监理概述",
+      "code": "考点 2",
+      "title": "我国建设工程监理的四大特点",
+      "keywords": [
+        "考点",
+        "2",
+        "我国建设工程监理的四大特点",
+        "单一性",
+        "强制推行",
+        "监督功能",
+        "双重控制",
+        "企业资质",
+        "人员资格"
+      ],
+      "bodyHtml": "<p><strong>① 服务对象具有<span class=\"cloze\">单一性</span>：</strong>建设工程监理只接受建设单位的委托，只为建设单位服务（施工单位、材料供应商不得委托监理对同一工程实施建设工程监理）。</p>\n                    <p><strong>② 属于<span class=\"cloze\">强制推行</span>的制度：</strong>国家规定特定范围和规模的建设工程必须实行监理。</p>\n                    <p><strong>③ 具有<span class=\"cloze\">监督功能</span>：</strong>受建设单位委托代表建设单位实施监督，在工程质量和安全生产方面承担法定监督与监理责任（属市场化委托与法定监督，非政府行政监督）。</p>\n                    <p><strong>④ 市场准入的<span class=\"cloze\">双重控制</span>：</strong>实行企业资质和人员资格（注册监理工程师）的双重准入控制。</p>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 2 四字锚点</div><p><strong>「<span class=\"cloze\">单、强、监、双</span>」：</strong>服务对象<strong>单</strong>一性 ＋ <strong>强</strong>制推行 ＋ <strong>监</strong>督功能（非行政执法） ＋ 企业资质与人员资格<strong>双</strong>重准入。</p></div>"
+    },
+    {
+      "id": "c1_k3",
+      "module": "模块一 · 建设工程监理概述",
+      "code": "考点 3",
+      "title": "建设工程监理的四大性质（高频易混）",
+      "keywords": [
+        "考点",
+        "3",
+        "建设工程监理的四大性质（高频易混）",
+        "服务性",
+        "科学性",
+        "独立性",
+        "公平性",
+        "公正性",
+        "资料",
+        "数据",
+        "仪器",
+        "隶属关系",
+        "利害关系",
+        "争议",
+        "冲突"
+      ],
+      "bodyHtml": "<div class=\"table-wrap\"><table>\n                        <thead><tr><th style=\"width:14%;\">性质</th><th style=\"width:56%;\">核心内涵要点（早期“公正性”现统一为“公平性”）</th><th style=\"width:30%;\">做题锁定关键词（题眼）</th></tr></thead>\n                        <tbody>\n                          <tr><td><strong>服务性</strong></td><td>高智能的<span class=\"cloze\">有偿技术服务</span>；既不直接进行工程设计，也不直接进行工程施工；既不向建设单位承包工程造价，也不参与施工单位利润分成。不能保证目标必然实现，不能替代建设单位作重大决策，也不替代施工单位承担主体责任。</td><td>有偿技术服务、受授权控制目标、不设计不施工、不承包、不分成</td></tr>\n                          <tr><td><strong>科学性</strong></td><td>具备 5 项基本条件：① 组织管理能力强、经验丰富的领导；② 足够数量、经验丰富、应变能力强的监理工程师骨干队伍；③ 健全的管理制度、科学的管理方法和手段；④ <span class=\"cloze\">丰富的工程技术、经济资料和数据</span>；⑤ 科学的思维方法、高素质专业人才及先进检测仪器设备。</td><td>骨干队伍、领导经验、管理制度和方法、技术经济资料和数据、检测仪器设备</td></tr>\n                          <tr><td><strong>独立性</strong></td><td>独立法人，在组织、经济、管理上独立于施工承包单位及材设供应单位，按专业判断独立执业。依法不得与被监理工程的<span class=\"cloze\">施工承包单位及建筑材料、建筑构配件和设备供应单位</span>有隶属关系或其他利害关系（禁令不含建设单位）。</td><td>无隶属关系、无利害关系、独立判断、不盲从</td></tr>\n                          <tr><td><strong>公平性</strong></td><td>在维护建设单位合法权益的同时，<span class=\"cloze\">不能损害施工单位的合法权益</span>。当甲乙发生利益冲突或矛盾时，应以事实为依据，以法律法规和合同为准绳客观、公平处理。</td><td>甲乙利益冲突/争议、维护甲方不损害乙方、不偏不倚</td></tr>\n                        </tbody>\n                    </table></div>\n<div class=\"box box-teach\" id=\"c1_k3_tq_0\"><div class=\"box-title\">💡 以题促学（多选）：四大性质辨析</div><p style=\"font-weight:600;\">下列关于建设工程监理性质的说法中，体现建设工程监理“科学性”和“独立性”的有（　　）。</p><ul class=\"mini-opts\"><li class=\"mini-opt\" data-key=\"A\" onclick=\"selectMiniOpt('c1_k3_tq_0', 'A', true)\"><span>A. 工程监理单位拥有丰富的技术经济数据资料及科学的检测仪器设备</span></li><li class=\"mini-opt\" data-key=\"B\" onclick=\"selectMiniOpt('c1_k3_tq_0', 'B', true)\"><span>B. 工程监理单位不得与被监理工程的施工承包单位存在隶属关系</span></li><li class=\"mini-opt\" data-key=\"C\" onclick=\"selectMiniOpt('c1_k3_tq_0', 'C', true)\"><span>C. 工程监理单位不直接从事工程设计、施工，不参与施工单位的利润分成</span></li><li class=\"mini-opt\" data-key=\"D\" onclick=\"selectMiniOpt('c1_k3_tq_0', 'D', true)\"><span>D. 工程监理单位在建设单位与施工单位发生索赔争议时客观公正、不偏不倚</span></li><li class=\"mini-opt\" data-key=\"E\" onclick=\"selectMiniOpt('c1_k3_tq_0', 'E', true)\"><span>E. 工程监理单位配备了足够数量、管理经验丰富的监理工程师骨干队伍</span></li></ul><div class=\"mini-actions js-only\">  <button class=\"btn btn-primary\" onclick=\"checkMiniQ('c1_k3_tq_0', 'ABE')\">核对答案</button>  <button class=\"btn\" onclick=\"resetMiniQ('c1_k3_tq_0')\">重选</button>  <span class=\"mini-status\" id=\"c1_k3_tq_0_status\" style=\"font-size:13px;font-weight:700;\"></span></div><details class=\"ans-details\" id=\"c1_k3_tq_0_exp\">  <summary>查看参考答案与破题点拨</summary>  <div class=\"ans-body\"><strong>参考答案：ABE</strong><br/><strong>【本题考查】</strong>建设工程监理的四大性质（服务性、科学性、独立性、公平性）核心特征辨析。<br/><strong>【逐项解析】</strong><br/>• <strong>A、E 对（科学性）：</strong>教材归纳科学性须具备5项条件，A对应“丰富的技术经济资料和数据 + 先进检测仪器设备”，E对应“足够数量、经验丰富的监理工程师骨干队伍”。<br/>• <strong>B 对（独立性）：</strong>依据《建筑法》第34条及《质量条例》第35条，监理单位不得与施工承包单位及材设供应单位有隶属或利害关系，体现组织与经济上的独立性。<br/>• <strong>C 错（服务性）：</strong>不直接设计、不直接施工、不承包造价、不参与施工利润分成，体现的是<strong>服务性</strong>（高智能有偿技术服务）。<br/>• <strong>D 错（公平性）：</strong>建设单位与施工单位发生索赔/利益冲突争议时客观公正、不偏不倚，体现的是<strong>公平性</strong>（旧版教材称“公正性”）。<br/><strong>【关联拓展】</strong>单边关系/禁令选独立性；甲乙双边争议选公平性；问“干什么活”选服务性；问“凭什么干好”选科学性。</div></details></div>\n<div class=\"box box-teach\" id=\"c1_k3_tq_1\"><div class=\"box-title\">💡 以题促学（单选）：情景应用辨析</div><p style=\"font-weight:600;\">施工单位采用未经审查合格的材料，监理单位下达停工令后，建设单位口头要求“以进度为重，先别管材料问题”。下列说法正确的是（　　）。</p><ul class=\"mini-opts\"><li class=\"mini-opt\" data-key=\"A\" onclick=\"selectMiniOpt('c1_k3_tq_1', 'A', false)\"><span>A. 监理单位应服从建设单位指令，毕竟是建设单位付费委托的</span></li><li class=\"mini-opt\" data-key=\"B\" onclick=\"selectMiniOpt('c1_k3_tq_1', 'B', false)\"><span>B. 监理单位坚持按法规、标准和合同处理，体现了监理的独立性和科学性</span></li><li class=\"mini-opt\" data-key=\"C\" onclick=\"selectMiniOpt('c1_k3_tq_1', 'C', false)\"><span>C. 该争议说明监理单位应直接替代施工单位采购合格材料</span></li><li class=\"mini-opt\" data-key=\"D\" onclick=\"selectMiniOpt('c1_k3_tq_1', 'D', false)\"><span>D. 建设单位的口头指令可以免除监理单位履行法定职责的义务</span></li></ul><div class=\"mini-actions js-only\">  <button class=\"btn btn-primary\" onclick=\"checkMiniQ('c1_k3_tq_1', 'B')\">核对答案</button>  <button class=\"btn\" onclick=\"resetMiniQ('c1_k3_tq_1')\">重选</button>  <span class=\"mini-status\" id=\"c1_k3_tq_1_status\" style=\"font-size:13px;font-weight:700;\"></span></div><details class=\"ans-details\" id=\"c1_k3_tq_1_exp\">  <summary>查看参考答案与破题点拨</summary>  <div class=\"ans-body\"><strong>参考答案：B</strong><br/><strong>【本题考查】</strong>建设工程监理独立性、科学性与法定职责在施工现场的综合应用。<br/><strong>【逐项解析】</strong><br/>• <strong>A 错（违背独立性）：</strong>监理虽受建设单位委托付费，但必须依法依规独立执业，不得盲从建设单位违反强制性标准的不当指令。<br/>• <strong>B 对（独立性+科学性）：</strong>拒绝盲从不当指令体现<strong>独立性</strong>；依据法规、技术标准和合同把控材料质量体现<strong>科学性</strong>。<br/>• <strong>C 错（违背服务性）：</strong>监理单位既不施工也不代为采购材料，不能替代施工单位承担承包主体责任。<br/>• <strong>D 错（法定职责不可豁免）：</strong>质量和安全监理责任来源于《建筑法》与两大条例，建设单位口头或书面指令均不能免除监理的法定义务。<br/><strong>【关联拓展】</strong>《质量管理条例》第37条规定：未经监理工程师签字，建筑材料、构配件和设备不得在工程上使用或者安装。</div></details></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 3 一句话画面记忆 & 二选一区分招</div><p><strong>• 服务性 =</strong>“<span class=\"cloze\">动口不动手，收咨询费不分成</span>”——出脑子不出体力，也不是“质量包过保底方”。</p><p><strong>• 科学性 =</strong>“<span class=\"cloze\">靠硬实力说话</span>”——专家团队 ＋ 精密仪器 ＋ 数据库。</p><p><strong>• 独立性 =</strong>“<span class=\"cloze\">不沾亲、不带故、有主见</span>”——只禁施工方和材设供应方（不含建设单位）。</p><p><strong>• 公平性 =</strong>“<span class=\"cloze\">居中端水大师</span>”——甲乙吵架不站队（老题“公正性”＝现行“公平性”）。</p><p><strong>• 秒分两组易混：</strong>① <strong>科学性 vs 服务性</strong>：问“干什么性质的活”→服务性；问“凭什么把活干好”→科学性。② <strong>独立性 vs 公平性</strong>：单边关系/面对施压独立判断→独立性；甲乙双边争议不偏不倚→公平性。</p></div>"
+    },
+    {
+      "id": "c1_k4",
+      "module": "模块二 · 建设工程监理的法律地位和责任",
+      "code": "考点 4",
+      "title": "监理的法律地位与监督权限（《建筑法》）",
+      "keywords": [
+        "考点",
+        "4",
+        "监理的法律地位与监督权限（《建筑法》）",
+        "建筑法",
+        "第三十条",
+        "第三十一条",
+        "第三十二条",
+        "第三十三条",
+        "第三十四条",
+        "第三十五条",
+        "书面通知",
+        "施工",
+        "设计",
+        "报告建设单位",
+        "连带赔偿责任"
+      ],
+      "bodyHtml": "<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：《中华人民共和国建筑法》（2019年修正）第三十条—第三十五条</div><p><strong>第三十条：</strong>国家推行建筑工程监理制度。国务院可以规定实行强制监理的建筑工程的范围。</p><p><strong>第三十一条：</strong>实行监理的建筑工程，由建设单位委托具有相应资质条件的工程监理单位监理。建设单位与其委托的工程监理单位应当订立<span class=\"cloze\">书面委托监理合同</span>。</p><p><strong>第三十二条：</strong>建筑工程监理应当依照法律、行政法规及有关的技术标准、设计文件和建筑工程承包合同，对承包单位在施工质量、建设工期和建设资金使用等方面，代表建设单位实施监督。工程监理人员认为工程施工不符合工程设计要求、施工技术标准和合同约定的，<span class=\"cloze\">有权要求建筑施工企业改正</span>。工程监理人员发现工程设计不符合建筑工程质量标准或者合同约定的质量要求的，<span class=\"cloze\">应当报告建设单位要求设计单位改正</span>。</p><p><strong>第三十三条：</strong>实施建筑工程监理前，建设单位应当将委托的工程监理单位、监理的内容及监理权限，<span class=\"cloze\">书面通知被监理的建筑施工企业</span>。</p><p><strong>第三十四条：</strong>工程监理单位应当在其资质等级许可的监理范围内，承担工程监理业务。工程监理单位应当根据建设单位的委托，客观、公正地执行监理任务。工程监理单位与被监理工程的<span class=\"cloze\">承包单位</span>以及建筑材料、建筑构配件和设备供应单位不得有隶属关系或者其他利害关系。工程监理单位<span class=\"cloze\">不得转让工程监理业务</span>。</p><p><strong>第三十五条：</strong>工程监理单位不按照委托监理合同的约定履行监理义务，对应当监督检查的项目不检查或者不按照规定检查，给建设单位造成损失的，应当承担相应的赔偿责任。工程监理单位与承包单位串通，为承包单位谋取非法利益，给建设单位造成损失的，应当与承包单位承担<span class=\"cloze\">连带赔偿责任</span>。</p></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 4 两个易错抓手</div><p><strong>• 发现“施工” vs “设计”有问题：</strong>施工不符合要求 → <span class=\"cloze\">直接有权要求施工企业改正</span>；设计不符合要求 → 无权直接改设计，<span class=\"cloze\">应当报告建设单位要求设计单位改正</span>。</p><p><strong>• 两法表述微差：</strong>《建筑法》第34条禁令写为“承包单位”；《质量管理条例》第35条细化写为“施工承包单位”。两者均<span class=\"cloze\">不含建设单位</span>（委托合同关系）。</p></div>"
+    },
+    {
+      "id": "c1_k5",
+      "module": "模块二 · 建设工程监理的法律地位和责任",
+      "code": "考点 5",
+      "title": "强制实行监理的工程范围和规模标准",
+      "keywords": [
+        "考点",
+        "5",
+        "强制实行监理的工程范围和规模标准",
+        "86号令",
+        "3000万",
+        "5万平方米",
+        "国家重点",
+        "大中型公用事业",
+        "商业",
+        "商场",
+        "博物馆",
+        "学校",
+        "影剧院",
+        "体育场馆",
+        "国际组织",
+        "外国政府",
+        "贷款",
+        "援助",
+        "高层住宅"
+      ],
+      "bodyHtml": "<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：《建设工程质量管理条例》第 12 条 & 建设部令第 86 号第 2—7 条全文</div><p><strong>第二条（同《质量条例》第十二条）：</strong>下列建设工程必须实行监理：（一）国家重点建设工程；（二）大中型公用事业工程；（三）成片开发建设的住宅小区工程；（四）利用外国政府或者国际组织贷款、援助资金的工程；（五）国家规定必须实行监理的其他工程。</p><p><strong>第三条：</strong>国家重点建设工程，是指依据《国家重点建设项目管理办法》所确定的对国民经济和社会发展有重大影响的骨干项目。</p><p><strong>第四条（大中型公用事业工程）：</strong>指项目总投资额在<span class=\"cloze\">3000万元以上</span>的下列工程项目：（一）供水、供电、供气、供热等市政工程项目；（二）科技、教育、文化等项目；（三）体育、旅游、<span class=\"cloze\">商业</span>等项目；（四）卫生、社会福利等项目；（五）其他公用事业项目。</p><p><strong>第五条（成片开发住宅小区）：</strong>建筑面积在<span class=\"cloze\">5万平方米以上</span>的住宅建设工程必须实行监理；5万平方米以下的住宅建设工程，可以实行监理，具体范围和规模标准，由省、自治区、直辖市人民政府建设行政主管部门规定。为了保证住宅质量，对<span class=\"cloze\">高层住宅及地基、结构复杂的多层住宅</span>应当实行监理。</p><p><strong>第六条（外国政府/国际组织资金）：</strong>（一）使用世界银行、亚洲开发银行等国际组织贷款资金的项目；（二）使用国外政府及其机构贷款资金的项目；（三）使用国际组织或者国外政府援助资金的项目。</p><p><strong>第七条（其他必须监理工程）：</strong>（一）项目总投资额在<span class=\"cloze\">3000万元以上</span>关系社会公共利益、公众安全的下列基础设施项目：1. 煤炭、石油、化工、天然气、电力、新能源等项目；2. 铁路、公路、管道、水运、民航以及其他交通运输业等项目；3. 邮政、电信枢纽、通信、信息网络等项目；4. 防洪、灌溉、排涝、发电、引（供）水、滩涂治理、水资源保护、水土保持等水利建设项目；5. 道路、桥梁、地铁和轻轨交通、污水排放及处理、垃圾处理、地下管道、公共停车场等城市设施项目；6. 生态环境保护项目；7. 其他基础设施项目。（二）<span class=\"cloze\">学校、影剧院、体育场馆项目</span>。</p><p><strong>规模边界：</strong>“以上”<span class=\"cloze\">包含本数</span>，“以下”不包含本数（即刚好 3000 万元或刚好 5 万平方米均须强制监理）。</p></div>\n<div class=\"box box-teach\" id=\"c1_k5_tq_0\"><div class=\"box-title\">💡 以题促学（多选）：强制监理范围数字陷阱</div><p style=\"font-weight:600;\">根据《建设工程质量管理条例》，下列建设工程中，必须实行监理的有（　　）。</p><ul class=\"mini-opts\"><li class=\"mini-opt\" data-key=\"A\" onclick=\"selectMiniOpt('c1_k5_tq_0', 'A', true)\"><span>A. 总投资额为 2500 万元的供水、供电基础设施项目</span></li><li class=\"mini-opt\" data-key=\"B\" onclick=\"selectMiniOpt('c1_k5_tq_0', 'B', true)\"><span>B. 总投资额为 1500 万元的中学教学楼项目</span></li><li class=\"mini-opt\" data-key=\"C\" onclick=\"selectMiniOpt('c1_k5_tq_0', 'C', true)\"><span>C. 建筑面积为 4 万平方米的成片开发建设住宅小区</span></li><li class=\"mini-opt\" data-key=\"D\" onclick=\"selectMiniOpt('c1_k5_tq_0', 'D', true)\"><span>D. 利用外国政府贷款的工程项目</span></li><li class=\"mini-opt\" data-key=\"E\" onclick=\"selectMiniOpt('c1_k5_tq_0', 'E', true)\"><span>E. 总投资额为 3500 万元的科技、教育、文化项目</span></li></ul><div class=\"mini-actions js-only\">  <button class=\"btn btn-primary\" onclick=\"checkMiniQ('c1_k5_tq_0', 'BDE')\">核对答案</button>  <button class=\"btn\" onclick=\"resetMiniQ('c1_k5_tq_0')\">重选</button>  <span class=\"mini-status\" id=\"c1_k5_tq_0_status\" style=\"font-size:13px;font-weight:700;\"></span></div><details class=\"ans-details\" id=\"c1_k5_tq_0_exp\">  <summary>查看参考答案与破题点拨</summary>  <div class=\"ans-body\"><strong>参考答案：BDE</strong><br/><strong>【本题考查】</strong>《建设工程质量管理条例》第12条及建设部令第86号（强制实行监理的工程范围和规模标准）。<br/><strong>【逐项解析】</strong><br/>• <strong>A 错（未达3000万门槛）：</strong>供水、供电等市政公用事业及基础设施项目须总投资额在<strong>3000万元以上</strong>（含本数）才强制监理，2500万元未达标。<br/>• <strong>B 对（无金额门槛）：</strong>依据86号令第七条第（二）项，<strong>学校、影剧院、体育场馆</strong>项目不论投资额大小，一律强制监理。<br/>• <strong>C 错（未达5万㎡门槛）：</strong>成片开发住宅小区须建筑面积在<strong>5万平方米以上</strong>（含本数）才强制监理；5万㎡以下由省级建设行政主管部门规定。<br/>• <strong>D 对（无金额门槛）：</strong>依据86号令第六条，利用外国政府或国际组织贷款、援助资金的工程无金额门槛，一律强制监理。<br/>• <strong>E 对（达标公用事业）：</strong>科技、教育、文化项目属86号令第四条大中型公用事业工程，3500万元 ≥ 3000万元，必须监理。<br/><strong>【关联拓展】</strong>牢记“三道门”口诀：1号门王外校影体（0元）；2号门公基（≥3000万）；3号门成片住宅（≥5万㎡，高层及复杂多层也应当监理）。</div></details></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：记忆大师空间画面法：「监理王国三道门」</div><p><strong>🚪 1 号门【VIP免检直通门】（0 元门槛，锚点：<span class=\"cloze\">王 外 校 影 体</span>）：</strong>国王（国家重点）牵着老外（外国政府/国际组织贷款、援助），挤进学校看电影（影剧院）和体操（体育场馆）——花一块钱也必监！<strong>门卫贴纸：</strong>踹走“国企控股”（那是招标局的门！）和“外商独资自己掏钱”（不算老外贷款/援助！）。</p><p><strong>🚪 2 号门【三千万“山”门】（3=山，<span class=\"cloze\">≥ 3000 万含本数</span>）：</strong>山脚一只「公鸡」：鸡翅抱<strong>公</strong>用事业（水电气热＋科教文＋体旅<strong>商</strong>＋卫社福——商场/博物馆/科技馆没写金额别乱选！）；鸡爪踩<strong>基</strong>础设施（能、交、通、水、市、环）。</p><p><strong>🚪 3 号门【五万“舞”门】（5=舞，<span class=\"cloze\">≥ 5 万㎡含本数</span>）：</strong>成片住宅跳“5万㎡广场舞”（5万㎡以下由省级定）。旁边竖着<span class=\"cloze\">高层住宅和地基/结构复杂多层住宅</span>——不管面积多小，都应当监理！</p><p><strong>• 顺口溜总括：</strong>“<span class=\"cloze\">三千公基五万宅，国重外援全不管；学校影剧体育馆，投资再小也必监。</span>”</p></div>"
+    },
+    {
+      "id": "c1_k6",
+      "module": "模块二 · 建设工程监理的法律地位和责任",
+      "code": "考点 6",
+      "title": "工程监理单位的质量与安全生产法定职责",
+      "keywords": [
+        "考点",
+        "6",
+        "工程监理单位的质量与安全生产法定职责",
+        "质量管理条例",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "未经监理工程师签字",
+        "未经总监理工程师签字",
+        "旁站",
+        "巡视",
+        "平行检验",
+        "安全生产管理条例",
+        "14",
+        "专项施工方案",
+        "隐患",
+        "整改",
+        "停工",
+        "主管部门"
+      ],
+      "bodyHtml": "<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：《建设工程质量管理条例》第 34—38 条 & 《安全生产管理条例》第 14 条</div><p><strong>《质量条例》第三十四条：</strong>工程监理单位应当依法取得相应等级的资质证书，并在其资质等级许可的范围内承担工程监理业务。禁止超越本单位资质等级许可的范围或者以其他工程监理单位的名义承担工程监理业务。禁止允许其他单位或者个人以本单位的名义承担工程监理业务。工程监理单位不得转让工程监理业务。</p><p><strong>《质量条例》第三十五条：</strong>工程监理单位与被监理工程的<span class=\"cloze\">施工承包单位</span>以及建筑材料、建筑构配件和设备供应单位有隶属关系或者其他利害关系的，不得承担该项建设工程的监理业务。</p><p><strong>《质量条例》第三十六条：</strong>工程监理单位应当依照法律、法规以及有关技术标准、设计文件和建设工程承包合同，代表建设单位对施工质量实施监理，并对施工质量承担监理责任。</p><p><strong>《质量条例》第三十七条：</strong>工程监理单位应当选派具备相应资格的总监理工程师和监理工程师进驻施工现场。<span class=\"cloze\">未经监理工程师签字</span>，建筑材料、建筑构配件和设备不得在工程上使用或者安装，施工单位不得进行下一道工序的施工。<span class=\"cloze\">未经总监理工程师签字</span>，建设单位不拨付工程款，不进行竣工验收。</p><p><strong>《质量条例》第三十八条：</strong>监理工程师应当按照工程监理规范的要求，采取<span class=\"cloze\">旁站、巡视和平行检验</span>等形式，对建设工程实施监理。</p><p><strong>《安全条例》第十四条：</strong>工程监理单位应当审查施工组织设计中的安全技术措施或者专项施工方案是否符合工程建设强制性标准。工程监理单位在实施监理过程中，发现存在安全事故隐患的，应当<span class=\"cloze\">要求施工单位整改</span>；情况严重的，应当<span class=\"cloze\">要求施工单位暂时停止施工，并及时报告建设单位</span>。施工单位拒不整改或者不停止施工的，工程监理单位应当<span class=\"cloze\">及时向有关主管部门报告</span>。工程监理单位和监理工程师应当按照法律、法规和工程建设强制性标准实施监理，并对建设工程安全生产承担监理责任。</p></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 6 签字权分级 + 安全处置四步链</div><p><strong>• 签字分级（必考！）：</strong><span class=\"cloze\">专监（监理工程师）管现场</span> → 料/构配件/设备进场使用安装、下一道工序施工；<span class=\"cloze\">总监管钱和门</span> → 拨付工程款、竣工验收。</p><p><strong>• 三种监理形式：</strong><span class=\"cloze\">旁站、巡视、平行检验</span>。</p><p><strong>• 安全隐患四步链：</strong>① 审施组安全措施/专项方案（符合强制性标准）→ ② 一般隐患：<span class=\"cloze\">要求整改</span> → ③ 情况严重：<span class=\"cloze\">要求停工 ＋ 及时报告建设单位</span> → ④ 拒不整改或不停工：<span class=\"cloze\">及时报告有关主管部门</span>。</p></div>"
+    },
+    {
+      "id": "c1_k7",
+      "module": "模块二 · 建设工程监理的法律地位和责任",
+      "code": "考点 7",
+      "title": "工程监理单位、注册人员法律责任与刑责",
+      "keywords": [
+        "考点",
+        "7",
+        "工程监理单位、注册人员法律责任与刑责",
+        "法律责任",
+        "罚款",
+        "1倍",
+        "2倍",
+        "25%",
+        "50%",
+        "50万",
+        "100万",
+        "5万",
+        "10万",
+        "10万",
+        "30万",
+        "双罚制",
+        "5%",
+        "10%",
+        "72条",
+        "58条",
+        "停止执业",
+        "5年",
+        "终身",
+        "刑法",
+        "137条",
+        "工程重大安全事故罪"
+      ],
+      "bodyHtml": "<div class=\"table-wrap\"><table>\n                        <thead><tr><th style=\"width:16%;\">法规依据</th><th style=\"width:36%;\">违法行为（原文要点）</th><th style=\"width:48%;\">处罚原文要点（盯紧金额 / 比例 / 先后顺序）</th></tr></thead>\n                        <tbody>\n                          <tr><td><strong>《建筑法》第69条</strong></td><td>与建设单位或施工企业串通、弄虚作假降低质量；转让监理业务。</td><td>① 串通弄虚作假：责令改正，处罚款，降级或吊证；没收违法所得；承担连带赔偿责任；构成犯罪追刑责。<br/>② 转让业务：责令改正，没收违法所得，可停业整顿、降级；情节严重吊证。</td></tr>\n                          <tr><td><strong>《质量条例》第60条</strong></td><td>超越资质承揽；无证承揽；以欺骗手段取得资质承揽。</td><td>责令停止违法行为（无证取缔、骗取吊证），处合同约定监理酬金 <span class=\"cloze\">1倍以上2倍以下</span> 罚款；可停业整顿、降级；情节严重吊证；没收违法所得。</td></tr>\n                          <tr><td><strong>《质量条例》第61条</strong></td><td>允许其他单位或个人以本单位名义承揽（允许挂靠）。</td><td>责令改正，没收违法所得，处合同约定监理酬金 <span class=\"cloze\">1倍以上2倍以下</span> 罚款；可停业整顿、降级；情节严重吊证。</td></tr>\n                          <tr><td><strong>《质量条例》第62条</strong></td><td>转让工程监理业务。</td><td>责令改正，没收违法所得，处合同约定监理酬金 <span class=\"cloze\">25%以上50%以下</span> 罚款；可停业整顿、降级；情节严重吊证。</td></tr>\n                          <tr><td><strong>《质量条例》第67条</strong></td><td>① 串通、弄虚作假、降低工程质量；② 将不合格工程/材料/构配件/设备按合格签字。</td><td>责令改正，处 <span class=\"cloze\">50万元以上100万元以下</span> 罚款，降级或吊证；没收违法所得；造成损失，<span class=\"cloze\">承担连带赔偿责任</span>。</td></tr>\n                          <tr><td><strong>《质量条例》第68条</strong></td><td>与施工承包单位或材设供应单位有隶属/其他利害关系承担监理业务。</td><td>责令改正，处 <span class=\"cloze\">5万元以上10万元以下</span> 罚款，降级或吊证；没收违法所得。</td></tr>\n                          <tr><td><strong>《质量条例》第73条</strong></td><td>双罚制：依照该条例给予单位罚款处罚的。</td><td>对直接负责的主管人员和其他直接责任人员处单位罚款数额 <span class=\"cloze\">5%以上10%以下</span> 罚款。</td></tr>\n                          <tr><td><strong>《安全条例》第57条</strong></td><td>四宗罪：①未审安全措施/专项方案；②发现隐患未及时要求整改/停工；③拒不整改不停工未报主管；④未依法、法规和强制性标准监理。</td><td><span class=\"cloze\">先责令限期改正；逾期未改正的</span>，责令停业整顿，并处 <span class=\"cloze\">10万元以上30万元以下</span> 罚款；情节严重降级直至吊证；重大事故追刑责；造成损失依法赔偿。</td></tr>\n                          <tr><td><strong>《刑法》第137条 / 第134条第1款</strong></td><td>工程重大安全事故罪（降低工程质量标准造成重大安全事故）／重大责任事故罪。</td><td>第137条：直接责任人员处<span class=\"cloze\">5年以下</span>有期徒刑或拘役并处罚金；后果特别严重处<span class=\"cloze\">5年以上10年以下</span>有期徒刑并处罚金。<br/>第134条第1款：一般3年以下；情节特别恶劣3年以上7年以下。</td></tr>\n                        </tbody>\n                    </table></div>\n<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：注册执业人员双对照：《质量条例》第 72 条 vs 《安全条例》第 58 条</div><p><strong>《建设工程质量管理条例》第七十二条：</strong>注册建筑师、注册结构工程师、监理工程师等注册执业人员因过错造成质量事故的，<span class=\"cloze\">责令停止执业1年</span>；造成重大质量事故的，吊销执业资格证书，<span class=\"cloze\">5年以内不予注册</span>；<span class=\"cloze\">情节特别恶劣的，终身不予注册</span>。</p><p><strong>《建设工程安全生产管理条例》第五十八条：</strong>注册执业人员未执行法律、法规和工程建设强制性标准的，<span class=\"cloze\">责令停止执业3个月以上1年以下</span>；情节严重的，吊销执业资格证书，<span class=\"cloze\">5年内不予注册</span>；<span class=\"cloze\">造成重大安全事故的，终身不予注册</span>；构成犯罪的，依照刑法有关规定追究刑事责任。</p><p><strong>《注册监理工程师管理规定》相关罚则要点：</strong>隐瞒/虚假申请注册 → 1年内不得再申；欺骗贿赂取得注册证书 → 撤销注册、3年内不得再申（无违法所得≤1万，有则≤3倍且≤3万）；未经注册擅自执业 → 罚1万～3万；出租出借涂改证书印章、同时两单位执业等 → 警告责改，无违法所得≤1万，有则≤3倍且≤3万。<span style=\"color:var(--muted);\">（注：部门规章条号随修订变动，请核对现行规章原文。）</span></p></div>\n<div class=\"box box-teach\" id=\"c1_k7_tq_0\"><div class=\"box-title\">💡 以题促学（单选）：罚款比例与个人禁注期限</div><p style=\"font-weight:600;\">工程监理单位将不合格的建筑材料按合格签字并造成损失的，以及注册执业人员未执行法规及强制性标准情节严重的，分别应（　　）。</p><ul class=\"mini-opts\"><li class=\"mini-opt\" data-key=\"A\" onclick=\"selectMiniOpt('c1_k7_tq_0', 'A', false)\"><span>A. 处合同酬金25%～50%罚款；3年内不予注册</span></li><li class=\"mini-opt\" data-key=\"B\" onclick=\"selectMiniOpt('c1_k7_tq_0', 'B', false)\"><span>B. 处50万元～100万元罚款并承担连带赔偿责任；5年内不予注册</span></li><li class=\"mini-opt\" data-key=\"C\" onclick=\"selectMiniOpt('c1_k7_tq_0', 'C', false)\"><span>C. 逾期未改正处10万元～30万元罚款；终身不予注册</span></li><li class=\"mini-opt\" data-key=\"D\" onclick=\"selectMiniOpt('c1_k7_tq_0', 'D', false)\"><span>D. 处5万元～10万元罚款；1年内不予注册</span></li></ul><div class=\"mini-actions js-only\">  <button class=\"btn btn-primary\" onclick=\"checkMiniQ('c1_k7_tq_0', 'B')\">核对答案</button>  <button class=\"btn\" onclick=\"resetMiniQ('c1_k7_tq_0')\">重选</button>  <span class=\"mini-status\" id=\"c1_k7_tq_0_status\" style=\"font-size:13px;font-weight:700;\"></span></div><details class=\"ans-details\" id=\"c1_k7_tq_0_exp\">  <summary>查看参考答案与破题点拨</summary>  <div class=\"ans-body\"><strong>参考答案：B</strong><br/><strong>【本题考查】</strong>《质量管理条例》第67条（监理单位质量违法责任）与《安全生产管理条例》第58条（注册人员安全失职责任）。<br/><strong>【逐项解析】</strong><br/>• <strong>A 错：</strong>“合同酬金25%～50%罚款”对应的是《质量条例》第62条<strong>转让工程监理业务</strong>；“3年内不得再次申请注册”对应《注册监理工程师管理规定》中<strong>以欺骗、贿赂等不正当手段取得注册证书被撤销注册</strong>的情形。<br/>• <strong>B 对：</strong>将不合格工程/材料按合格签字属《质量条例》第67条，处<strong>50万～100万元罚款</strong>并承担<strong>连带赔偿责任</strong>；注册人员未执行法规和强制性标准情节严重的，属《安全条例》第58条，吊销执业资格证书、<strong>5年内不予注册</strong>。<br/>• <strong>C 错：</strong>“逾期未改正处10万～30万元罚款”对应《安全条例》第57条<strong>安全四宗罪</strong>；“终身不予注册”对应《安全条例》第58条<strong>造成重大安全事故</strong>（或《质量条例》第72条情节特别恶劣）。<br/>• <strong>D 错：</strong>“5万～10万元罚款”对应《质量条例》第68条<strong>与施工方或材设供应方有利害关系</strong>；“1年内不得再申”对应虚假材料申请注册。<br/><strong>【关联拓展】</strong>注意区别：质量类罚款（60/61/62/67/68条）是责令改正同时直接罚；只有安全第57条是先限期改正，逾期未改正才停业并罚款。</div></details></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 7 单位罚款数字串 & 个人禁注对比口诀</div><p><strong>• 单位罚款串：</strong>无证/超资/允许挂靠 <span class=\"cloze\">1～2 倍酬金</span>；转让业务 <span class=\"cloze\">25%～50% 酬金</span>；串通/不合格签合格 <span class=\"cloze\">50 万～100 万 + 连带赔偿</span>；有利害关系 <span class=\"cloze\">5 万～10 万</span>；双罚直接责任人 <span class=\"cloze\">单位罚款的 5%～10%</span>；安全四宗罪 <span class=\"cloze\">先限改，逾期停业罚 10 万～30 万</span>。</p><p><strong>• 先后顺序铁律：</strong>只有安全第57条是“<span class=\"cloze\">先限改，逾期才停业罚款</span>”；质量第60/61/62/67/68条是责令改正同时<span class=\"cloze\">直接罚款</span>！</p><p><strong>• 个人安全 vs 质量禁注：</strong>安全（停业 3～12 月 → 严重吊证 5 年 → <span class=\"cloze\">重大安全事故终身</span>）；质量（停业 1 年 → 重大质量吊证 5 年 → <span class=\"cloze\">情节特别恶劣终身</span>）。</p></div>"
+    },
+    {
+      "id": "c1_k8",
+      "module": "模块三 · 建设工程监理相关制度",
+      "code": "考点 8",
+      "title": "项目法人责任制（计建设〔1996〕673 号）",
+      "keywords": [
+        "考点",
+        "8",
+        "项目法人责任制（计建设〔1996〕673",
+        "号）",
+        "项目法人",
+        "筹备组",
+        "组建方案",
+        "正式成立",
+        "子公司",
+        "分公司",
+        "董事会",
+        "总经理",
+        "职权",
+        "筹措资金",
+        "试生产",
+        "预验收",
+        "后评价",
+        "必要条件",
+        "基本保障"
+      ],
+      "bodyHtml": "<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：设立节点、全过程责任与董事会（8项）/ 总经理（14项）完整职权原文</div><p><strong>全过程责任与组织形式：</strong>由项目法人对项目的<span class=\"cloze\">策划、资金筹措、建设实施、生产经营、债务偿还和资产的保值增值，实行全过程负责</span>。实行有限责任公司或股份有限公司。</p><p><strong>设立节点 & 原有企业基建：</strong>① 新上项目在<span class=\"cloze\">项目建议书被批准后</span>，及时组建项目法人<span class=\"cloze\">筹备组</span>；② 申报<span class=\"cloze\">可行性研究报告时</span>，须同时提出项目法人<span class=\"cloze\">组建方案</span>（否则不予审批）；③ <span class=\"cloze\">可行性研究报告经批准后</span>，<span class=\"cloze\">正式成立</span>项目法人并办理设立登记。原有企业基建需新设子公司的，重新设立项目法人；只设分公司或分厂的，可不重设，原企业法人即为项目法人。</p><p><strong>董事会职权（8项原文）：</strong>（一）负责筹措建设资金；（二）审核、上报项目初步设计和概算文件；（三）审核、上报年度投资计划并落实年度资金；（四）提出项目开工报告；（五）研究解决建设过程中出现的重大问题；（六）负责提出项目竣工验收申请报告；（七）审定偿还债务计划和生产经营方针，并负责按时偿还债务；（八）聘任或解聘项目总经理，并根据总经理的提名，聘任或解聘其他高级管理人员。</p><p><strong>总经理职权（14项原文）：</strong>（一）组织编制项目初步设计文件，对工艺流程、设备选型、建设标准、总图布置提出意见，提交董事会审查；（二）组织工程设计、施工监理、施工队伍和设备材料采购招标工作，编制和确定招标方案、标底和评标标准，评选和确定投标、中标单位；（三）编制并组织实施年度投资计划、用款计划、建设进度计划；（四）编制项目财务预决算；（五）编制并组织实施归还贷款和其他债务计划；（六）组织工程建设实施，负责控制工程投资、工期和质量；（七）在批准概算范围内对单项工程设计进行局部调整（引起概算调整须经董事会批准，并报原审批单位备案）；（八）根据董事会授权处理重大紧急事件，并及时向董事会报告；（九）负责生产准备工作和培训有关人员；（十）负责组织项目试生产和单项工程预验收；（十一）拟订生产经营计划、企业内部机构设置、劳动定员定额方案及工资福利方案；（十二）组织项目后评价，提出项目后评价报告；（十三）按时向有关部门报送建设、生产信息及统计资料；（十四）提请董事会聘任或解聘项目高级管理人员。</p></div>\n<div class=\"box box-teach\" id=\"c1_k8_tq_0\"><div class=\"box-title\">💡 以题促学（多选）：董事会 vs 总经理职权辨析</div><p style=\"font-weight:600;\">根据《关于实行建设项目法人责任制的暂行规定》，下列职权中，属于建设项目董事会职权的有（　　）。</p><ul class=\"mini-opts\"><li class=\"mini-opt\" data-key=\"A\" onclick=\"selectMiniOpt('c1_k8_tq_0', 'A', true)\"><span>A. 筹措建设资金</span></li><li class=\"mini-opt\" data-key=\"B\" onclick=\"selectMiniOpt('c1_k8_tq_0', 'B', true)\"><span>B. 组织编制项目初步设计文件</span></li><li class=\"mini-opt\" data-key=\"C\" onclick=\"selectMiniOpt('c1_k8_tq_0', 'C', true)\"><span>C. 审核、上报项目初步设计和概算文件</span></li><li class=\"mini-opt\" data-key=\"D\" onclick=\"selectMiniOpt('c1_k8_tq_0', 'D', true)\"><span>D. 组织工程建设实施，负责控制工程投资、工期和质量</span></li><li class=\"mini-opt\" data-key=\"E\" onclick=\"selectMiniOpt('c1_k8_tq_0', 'E', true)\"><span>E. 提出项目竣工验收申请报告</span></li></ul><div class=\"mini-actions js-only\">  <button class=\"btn btn-primary\" onclick=\"checkMiniQ('c1_k8_tq_0', 'ACE')\">核对答案</button>  <button class=\"btn\" onclick=\"resetMiniQ('c1_k8_tq_0')\">重选</button>  <span class=\"mini-status\" id=\"c1_k8_tq_0_status\" style=\"font-size:13px;font-weight:700;\"></span></div><details class=\"ans-details\" id=\"c1_k8_tq_0_exp\">  <summary>查看参考答案与破题点拨</summary>  <div class=\"ans-body\"><strong>参考答案：ACE</strong><br/><strong>【本题考查】</strong>《关于实行建设项目法人责任制的暂行规定》（计建设〔1996〕673号）董事会（8项）与项目总经理（14项）职权划分。<br/><strong>【逐项解析】</strong><br/>• <strong>A、C、E 对（董事会职权）：</strong>分别对应董事会8项职权中的（一）负责筹措建设资金、（二）审核上报初步设计和概算文件、（六）提出项目竣工验收申请报告。<br/>• <strong>B 错（总经理职权）：</strong>“组织编制项目初步设计文件并提交董事会审查”属于项目总经理职权（一）——口诀：<strong>编初设归总经，审/报初设归董事</strong>。<br/>• <strong>D 错（总经理职权）：</strong>“组织工程建设实施，负责控制工程投资、工期和质量”属于项目总经理职权（六）。<br/><strong>【关联拓展】</strong>董事会动词锚点：筹、审、报、提、定、聘、解；总经理动词锚点：编、组、控、调、拟、评。</div></details></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 8 三句口诀 + 反选三陷阱</div><p><strong>• 设立节点：</strong>“<span class=\"cloze\">建后筹备组，申可提方案，可后正成立。</span>”</p><p><strong>• 与监理制关系：</strong>“<span class=\"cloze\">项目法人责任制是必要条件，建设工程监理制是基本保障。</span>”</p><p><strong>• 职权动词切分：</strong>董事会 = <span class=\"cloze\">筹、审、报、提、定、聘、解</span>（抓大权）；总经理 = <span class=\"cloze\">编、组、控、调、拟、评</span>（抓落地）。</p><p><strong>• 最易反选 3 陷阱：</strong>“提出开工报告 / 提出竣工验收申请报告”选<span class=\"cloze\">董事会</span>；“组织试生产和单项工程预验收 / 组织项目后评价”选<span class=\"cloze\">总经理</span>。</p></div>"
+    },
+    {
+      "id": "c1_k9",
+      "module": "模块三 · 建设工程监理相关制度",
+      "code": "考点 9",
+      "title": "工程招标投标制与合同管理制",
+      "keywords": [
+        "考点",
+        "9",
+        "工程招标投标制与合同管理制",
+        "招标投标法",
+        "发改委16号令",
+        "400万",
+        "200万",
+        "100万",
+        "施工",
+        "货物",
+        "服务",
+        "国有资金",
+        "书面合同"
+      ],
+      "bodyHtml": "<div class=\"box box-quote\"><div class=\"box-title\">📜 对应原文原话：《招标投标法》第 3 条 & 国家发展改革委令第 16 号第 5 条原文</div><p><strong>《招标投标法》第三条（范围）：</strong>在中华人民共和国境内进行下列工程建设项目包括项目的勘察、设计、施工、监理以及与工程建设有关的重要设备、材料等的采购，必须进行招标：（一）大型基础设施、公用事业等关系社会公共利益、公众安全的项目；（二）<span class=\"cloze\">全部或者部分使用国有资金投资或者国家融资的项目</span>；（三）使用国际组织或者外国政府贷款、援助资金的项目。</p><p><strong>发改委令第16号第五条（规模标准）：</strong>（一）<span class=\"cloze\">施工</span>单项合同估算价在<span class=\"cloze\">400万元人民币以上</span>；（二）<span class=\"cloze\">重要设备、材料等货物</span>的采购，单项合同估算价在<span class=\"cloze\">200万元人民币以上</span>；（三）<span class=\"cloze\">勘察、设计、监理等服务</span>的采购，单项合同估算价在<span class=\"cloze\">100万元人民币以上</span>。同一项目中可以合并进行的，合同估算价合计达到前款规定标准的，必须招标。</p><p><strong>合同管理制要点：</strong>勘察、设计、施工、监理及材料设备采购等活动必须依法订立<span class=\"cloze\">书面合同</span>，明确各方权利、义务和违约责任，约束市场主体行为，是实现建设工程目标的重要保障。</p></div>\n<div class=\"box box-memory\"><div class=\"box-title\">★ 记忆知识点：考点 9 数字口诀 & 防串台对比</div><p><strong>• 强制招标规模：</strong>“<span class=\"cloze\">四百施工二百货，一百勘设监理活。</span>”（注意“合并计算合计达标”也必须招标！）</p><p><strong>• 绝对别串台：</strong><span class=\"cloze\">国有资金控股 = 强制招标条件，不是强制监理条件</span>！</p></div>"
+    }
+  ],
+  "flashcards": [
+    {
+      "tag": "速记卡 1 · 考点 1",
+      "q": "建设工程监理的“四大执业依据”和“基本职责公式”是什么？",
+      "aHtml": "<strong>四大依据（法标图约）：</strong>法律法规、工程建设标准、勘察设计文件、合同（含监理合同及施工/采购合同）。<br/><strong>职责公式：</strong>三控（质/造/进）+ 两管（合/信）+ 一协调（相关方）+ 一法定（安全生产管理法定职责）。"
+    },
+    {
+      "tag": "速记卡 2 · 考点 1",
+      "q": "GB/T 50319—2013 中 1.0.4、1.0.5、1.0.7、1.0.9 分别规定了什么？",
+      "aHtml": "<strong>1.0.4：</strong>开工前建设单位书面通知施工单位（监理单位名称、范围内容权限、总监姓名）。<br/><strong>1.0.5：</strong>甲乙施工合同联系活动应通过监理进行。<br/><strong>1.0.7：</strong>总监理工程师负责制。<br/><strong>1.0.9：</strong>公平、独立、诚信、科学。"
+    },
+    {
+      "tag": "速记卡 3 · 考点 2",
+      "q": "我国建设工程监理的四大特点（四字锚点）是什么？",
+      "aHtml": "<strong>「单、强、监、双」</strong><br/>① 服务对象具有<strong>单</strong>一性；<br/>② 属于<strong>强</strong>制推行的制度；<br/>③ 具有<strong>监</strong>督功能（非政府行政执法）；<br/>④ 市场准入的<strong>双</strong>重控制（企业资质+人员资格）。"
+    },
+    {
+      "tag": "速记卡 4 · 考点 3",
+      "q": "如何一秒区分「科学性 vs 服务性」和「独立性 vs 公平性」？",
+      "aHtml": "<strong>科学性 vs 服务性：</strong>问“不设计不施工、有偿服务”→服务性；问“骨干队伍、仪器设备、技术经济资料数据”→科学性。<br/><strong>独立性 vs 公平性：</strong>单边禁令/独立判断→独立性；甲乙双边冲突争议不偏不倚→公平性（旧称公正性）。"
+    },
+    {
+      "tag": "速记卡 5 · 考点 4",
+      "q": "监理人员发现「施工」不符合要求 vs 发现「设计」不符合要求，权限有何不同？",
+      "aHtml": "依据《建筑法》第32条：<br/>• 发现<strong>施工</strong>不符合要求 → <strong>有权直接要求建筑施工企业改正</strong>；<br/>• 发现<strong>设计</strong>不符合要求 → <strong>应当报告建设单位要求设计单位改正</strong>（无权直接改设计）。"
+    },
+    {
+      "tag": "速记卡 6 · 考点 5",
+      "q": "「监理王国三道门」强制监理范围怎么背？哪两个常客会被保安踹走？",
+      "aHtml": "<strong>1号VIP门（0元）：</strong>王外校影体（国重、外国政府/国际组织贷款援助、学校/影剧院/体育场馆）。<br/><strong>2号三千万门：</strong>公基 ≥3000万（含商业商场、博物馆/科技馆、基础设施）。<br/><strong>3号五万门：</strong>成片住宅 ≥5万㎡（高层及复杂多层应当监理）。<br/><strong>被踹走的：</strong>“国有资金控股”（属招标条件）、“外商独资自投”（不算外援）。"
+    },
+    {
+      "tag": "速记卡 7 · 考点 6",
+      "q": "《质量条例》第37条中「监理工程师签字」和「总监理工程师签字」分别管什么？",
+      "aHtml": "<strong>专监（监理工程师）管现场：</strong>未经签字，建筑材料、构配件和设备不得使用或安装，不得进行下一道工序施工。<br/><strong>总监管钱和门：</strong>未经签字，建设单位不拨付工程款，不进行竣工验收。"
+    },
+    {
+      "tag": "速记卡 8 · 考点 7",
+      "q": "背出工程监理单位全部罚款数字串及「直接罚 vs 先限改」规律！",
+      "aHtml": "• 无证/超资/挂靠：<strong>1～2倍酬金</strong><br/>• 转让业务：<strong>25%～50%酬金</strong><br/>• 串通/不合格签合格：<strong>50～100万 + 连带赔偿</strong><br/>• 有利害关系：<strong>5～10万</strong>；双罚个人：<strong>单位罚款的5%～10%</strong><br/>• 安全四宗罪（第57条）：<strong>先限改，逾期才停业罚10～30万</strong>（其余质量罚则直接罚！）。"
+    },
+    {
+      "tag": "速记卡 9 · 考点 7",
+      "q": "注册执业人员《安全条例》第58条 vs 《质量条例》第72条处罚阶梯怎么区分？",
+      "aHtml": "<strong>安全第58条：</strong>停业3个月～1年 → 情节严重吊证5年 → <strong>重大安全事故终身不予注册</strong>。<br/><strong>质量第72条：</strong>停业1年 → 重大质量事故吊证5年以内 → <strong>情节特别恶劣终身不予注册</strong>。<br/>铁律：安全看“重大事故终身”，质量看“情节特别恶劣终身”。"
+    },
+    {
+      "tag": "速记卡 10 · 考点 8/9",
+      "q": "董事会 vs 总经理职权动词口诀？必须招标的 3 个数字门槛是什么？",
+      "aHtml": "<strong>董事会：</strong>筹、审、报、提、定、聘、解（提开工/竣工申请归董事会）。<br/><strong>总经理：</strong>编、组、控、调、拟、评（组织试生产/单项预验收/后评价归总经理）。<br/><strong>强制招标规模（16号令）：</strong>施工 ≥<strong>400万</strong>、重要货物 ≥<strong>200万</strong>、勘察设计监理服务 ≥<strong>100万</strong>。"
+    }
+  ],
+  "compareTable": {
+    "title": "第一章 6 组高频易混考点一眼区分总表",
+    "headers": [
+      "对比组",
+      "左侧概念",
+      "右侧概念",
+      "秒分铁律"
+    ],
+    "rows": [
+      [
+        "<strong>强制监理 vs 必须招标</strong>",
+        "3000万（公基）/ 5万㎡（住宅）/ 王外校影体",
+        "国有控股/融资等；施工400万 / 货200万 / 服务100万",
+        "国企控股不强监；外商独资不算外援"
+      ],
+      [
+        "<strong>安全58条 vs 质量72条</strong>",
+        "停业3～12月 / 严重吊证5年 / 重大安全事故终身",
+        "停业1年 / 重大质量吊证5年 / 情节特别恶劣终身",
+        "安全重大终身；质量恶劣终身"
+      ],
+      [
+        "<strong>直接罚 vs 先限改再罚</strong>",
+        "质量60/61/62/67/68条：责改同时直接罚",
+        "安全57条四宗罪：先限改，逾期才停业罚10～30万",
+        "“逾期未改正”锁定安全第57条"
+      ],
+      [
+        "<strong>独立性 vs 公平性</strong>",
+        "无隶属/利害关系（仅禁施工+材设）；独立判断",
+        "甲乙冲突争议时客观公平、不偏不倚",
+        "单边禁令选独立；双边争议选公平"
+      ],
+      [
+        "<strong>董事会 vs 总经理</strong>",
+        "筹审报提定聘解（提开工/竣工申请、筹资）",
+        "编组控调拟评（编初设、预验收、后评价）",
+        "提出申请归董事；具体组织归总经"
+      ],
+      [
+        "<strong>建筑法34 vs 质量35</strong>",
+        "禁止与被监理工程“承包单位”及材设方利害关系",
+        "细化表述为“施工承包单位”及材设供应方",
+        "均不含建设单位（委托合同关系）"
+      ]
+    ]
+  },
+  "practice": [
+    {
+      "id": "p1",
+      "label": "练 1",
+      "type": "single",
+      "meta": "考点 1 · GB/T 50319—2013",
+      "stem": "根据《建设工程监理规范》（GB/T 50319—2013），工程开工前，应当将工程监理单位的名称、监理的范围、内容和权限及总监理工程师的姓名书面通知施工单位的是（　　）。",
+      "options": [
+        "A. 政府质量监督机构",
+        "B. 工程监理单位",
+        "C. 建设单位",
+        "D. 勘察设计单位"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>《建设工程监理规范》（GB/T 50319—2013）第1.0.4条 & 《建筑法》第33条：开工前书面通知义务主体。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对：</strong>工程开工前，<strong>建设单位</strong>应将工程监理单位的名称，监理的范围、内容和权限及总监理工程师的姓名书面通知施工单位。<br/>• <strong>A 错（政府质监机构）：</strong>负责接受建设单位办理工程质量监督注册手续并实施行政监督，不负责通知监理委托关系。<br/>• <strong>B 错（工程监理单位）：</strong>监理权限来源于建设单位授权，须由委托方（建设单位）正式书面通知施工单位，而非监理自行通知。<br/>• <strong>D 错（勘察设计单位）：</strong>与监理单位无直接合同隶属关系，不承担通知义务。<br/><strong>【关联拓展】</strong>对比 GB/T 50319 第1.0.5条：在监理工作范围内，建设单位与施工单位之间涉及施工合同的联系活动，应通过工程监理单位进行。"
+    },
+    {
+      "id": "p2",
+      "label": "练 2",
+      "type": "single",
+      "meta": "考点 1 · 实施阶段",
+      "stem": "下列服务活动中，属于狭义“建设工程监理”而非“相关服务”的是（　　）。",
+      "options": [
+        "A. 在勘察阶段审查勘察大纲",
+        "B. 在施工阶段对施工质量和进度实施控制",
+        "C. 在设计阶段提出施工图优化建议",
+        "D. 在保修阶段检查缺陷并监督维修"
+      ],
+      "answer": "B",
+      "explain": "<strong>【本题考查】</strong>GB/T 50319—2013 第2.0.1条（建设工程监理）与第2.0.2条（相关服务）的阶段界定。<br/><strong>【逐项解析】</strong><br/>• <strong>B 对：</strong>严格意义上的“建设工程监理”仅限于<strong>施工阶段</strong>（三控两管一协调 + 安全生产管理法定职责）。<br/>• <strong>A、C、D 错（均属相关服务）：</strong>依据第2.0.2条，工程监理单位在<strong>勘察、设计、保修等阶段</strong>提供的服务活动，统称为“相关服务”。<br/><strong>【关联拓展】</strong>依据第1.0.3条，建设单位在委托建设工程监理时，可将勘察、设计、保修阶段等相关服务一并委托，但须在书面合同中明确各自范围、内容、期限和酬金。"
+    },
+    {
+      "id": "p3",
+      "label": "练 3",
+      "type": "single",
+      "meta": "考点 3 · 四大性质",
+      "stem": "施工中因设计变更导致工期延长和费用增加，建设单位与施工单位各执一词。工程监理单位依据合同约定和现场证据提出客观合理的处理意见。这主要体现了建设工程监理的（　　）。",
+      "options": [
+        "A. 服务性",
+        "B. 科学性",
+        "C. 独立性",
+        "D. 公平性"
+      ],
+      "answer": "D",
+      "explain": "<strong>【本题考查】</strong>建设工程监理的四大性质情景辨析。<br/><strong>【逐项解析】</strong><br/>• <strong>D 对（公平性）：</strong>当建设单位与施工单位发生利益冲突或争议时，监理单位在维护建设单位合法权益的同时不损害施工单位合法权益，客观、公平处理，体现<strong>公平性</strong>。<br/>• <strong>A 错（服务性）：</strong>强调有偿技术服务、不设计不施工、不承包造价、不参与施工利润分成。<br/>• <strong>B 错（科学性）：</strong>强调专业骨干队伍、管理制度与方法、检测仪器设备、技术经济资料和数据。<br/>• <strong>C 错（独立性）：</strong>强调独立法人地位、与施工方及材设供应方无隶属或利害关系、独立判断执业。<br/><strong>【关联拓展】</strong>早期真题中“公平性”常写作“公正性”，遇到时等同理解。"
+    },
+    {
+      "id": "p4",
+      "label": "练 4",
+      "type": "single",
+      "meta": "考点 4 · 《建筑法》",
+      "stem": "根据《建筑法》，工程监理人员发现工程设计不符合建筑工程质量标准或者合同约定的质量要求的，应当（　　）。",
+      "options": [
+        "A. 直接向设计单位下达设计修改通知",
+        "B. 报告建设单位要求设计单位改正",
+        "C. 要求施工单位自行按标准调整施工",
+        "D. 直接报告建设行政主管部门吊销设计资质"
+      ],
+      "answer": "B",
+      "explain": "<strong>【本题考查】</strong>《中华人民共和国建筑法》第32条：监理人员发现施工问题 vs 设计问题的处置权限。<br/><strong>【逐项解析】</strong><br/>• <strong>B 对：</strong>发现<strong>工程设计</strong>不符合建筑工程质量标准或者合同约定的质量要求的，<strong>应当报告建设单位要求设计单位改正</strong>。<br/>• <strong>A 错：</strong>监理单位与设计单位无直接合同关系，无权直接向设计单位下达设计修改通知。<br/>• <strong>C 错：</strong>施工单位必须按经审查批准的施工图施工，严禁擅自修改设计。<br/>• <strong>D 错：</strong>吊销资质属于行政处罚权，且正常程序是先报告建设单位要求设计单位改正。<br/><strong>【关联拓展】</strong>对比：如果发现的是<strong>工程施工</strong>不符合工程设计要求、施工技术标准和合同约定的，监理人员<strong>有权直接要求建筑施工企业改正</strong>。"
+    },
+    {
+      "id": "p5",
+      "label": "练 5",
+      "type": "single",
+      "meta": "考点 6 · 签字权限",
+      "stem": "根据《建设工程质量管理条例》，未经（　　）签字，建设单位不拨付工程款，不进行竣工验收。",
+      "options": [
+        "A. 专业监理工程师",
+        "B. 监理员",
+        "C. 总监理工程师",
+        "D. 总监理工程师代表"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>《建设工程质量管理条例》第37条：监理工程师与总监理工程师的签字权限分级。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对（总监理工程师）：</strong>未经总监理工程师签字，建设单位<strong>不拨付工程款，不进行竣工验收</strong>（口诀：总监管钱和门）。<br/>• <strong>A 错（专业监理工程师）：</strong>未经监理工程师签字，<strong>建筑材料、建筑构配件和设备不得在工程上使用或者安装，施工单位不得进行下一道工序的施工</strong>（专监管现场）。<br/>• <strong>B 错（监理员）：</strong>主要负责现场检查、复核工程计量数据、担任旁站工作等基础执行工作，无此签字权。<br/>• <strong>D 错（总监理工程师代表）：</strong>拨付工程款（签发工程款支付证书）和组织工程竣工预验收/竣工验收均属总监理工程师<strong>不得委托</strong>给总监代表的法定核心职责。<br/><strong>【关联拓展】</strong>第六章还会重点考查“总监理工程师不得委托给总监代表的6项工作”，提前建立印象！"
+    },
+    {
+      "id": "p6",
+      "label": "练 6",
+      "type": "single",
+      "meta": "考点 7 · 注册人员责任",
+      "stem": "根据《建设工程安全生产管理条例》，注册执业人员未执行法律、法规和工程建设强制性标准，造成重大安全事故的，（　　）。",
+      "options": [
+        "A. 责令停止执业1年",
+        "B. 吊销执业资格证书，3年内不予注册",
+        "C. 吊销执业资格证书，5年内不予注册",
+        "D. 终身不予注册"
+      ],
+      "answer": "D",
+      "explain": "<strong>【本题考查】</strong>《建设工程安全生产管理条例》第58条：注册执业人员安全失职的处罚阶梯。<br/><strong>【逐项解析】</strong><br/>• <strong>D 对：</strong>未执行法律法规和工程建设强制性标准，<strong>造成重大安全事故的，终身不予注册</strong>；构成犯罪的依法追究刑事责任。<br/>• <strong>A 错：</strong>“责令停止执业1年”对应《质量管理条例》第72条<strong>因过错造成一般质量事故</strong>（《安全条例》第58条一般情形为停止执业3个月以上1年以下）。<br/>• <strong>B 错：</strong>“3年内不予注册”对应《注册监理工程师管理规定》中以欺骗、贿赂等不正当手段取得注册证书被撤销的情形。<br/>• <strong>C 错：</strong>“吊销执业资格证书，5年内不予注册”对应《安全条例》第58条<strong>情节严重的</strong>（或《质量条例》第72条造成重大质量事故的）。<br/><strong>【关联拓展】</strong>双对照铁律：安全看“重大安全事故终身”，质量看“情节特别恶劣终身”。"
+    },
+    {
+      "id": "p7",
+      "label": "练 7",
+      "type": "single",
+      "meta": "考点 7 · 单位罚款比例",
+      "stem": "根据《建设工程质量管理条例》，工程监理单位转让工程监理业务的，责令改正，没收违法所得，处合同约定的监理酬金（　　）的罚款。",
+      "options": [
+        "A. 5%以上10%以下",
+        "B. 25%以上50%以下",
+        "C. 1倍以上2倍以下",
+        "D. 50万元以上100万元以下"
+      ],
+      "answer": "B",
+      "explain": "<strong>【本题考查】</strong>《建设工程质量管理条例》第62条：转让工程监理业务的行政处罚。<br/><strong>【逐项解析】</strong><br/>• <strong>B 对：</strong>转让工程监理业务的，责令改正，没收违法所得，处合同约定监理酬金<strong>25%以上50%以下</strong>的罚款。<br/>• <strong>A 错（5%～10%）：</strong>对应《质量条例》第73条<strong>双罚制</strong>——对单位直接负责的主管人员和其他直接责任人员处单位罚款数额5%以上10%以下的罚款。<br/>• <strong>C 错（1倍～2倍）：</strong>对应《质量条例》第60条（无证/超资质/骗取资质承揽）和第61条（允许他人以本单位名义承揽/允许挂靠）。<br/>• <strong>D 错（50万～100万）：</strong>对应《质量条例》第67条（串通弄虚作假降低质量 / 将不合格按合格签字）。<br/><strong>【关联拓展】</strong>记住还有两个金额区间：有利害关系（第68条）罚5万～10万；安全四宗罪（第57条）逾期未改罚10万～30万。"
+    },
+    {
+      "id": "p8",
+      "label": "练 8",
+      "type": "single",
+      "meta": "考点 8 · 项目法人设立",
+      "stem": "根据《关于实行建设项目法人责任制的暂行规定》，新上项目在可行性研究报告被批准后，应当（　　）。",
+      "options": [
+        "A. 组建项目法人筹备组",
+        "B. 提出项目法人组建方案",
+        "C. 正式成立项目法人",
+        "D. 直接组织工程竣工验收"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>《关于实行建设项目法人责任制的暂行规定》项目法人设立的三个时间节点。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对：</strong>新上项目在<strong>可行性研究报告经批准后</strong>，应当<strong>正式成立项目法人</strong>并及时办理公司设立登记。<br/>• <strong>A 错（筹备组）：</strong>“组建项目法人筹备组”发生在<strong>项目建议书被批准后</strong>。<br/>• <strong>B 错（组建方案）：</strong>“提出项目法人组建方案”发生在<strong>申报可行性研究报告时</strong>（否则不予审批）。<br/>• <strong>D 错：</strong>竣工验收位于整个工程建设程序的最后阶段。<br/><strong>【关联拓展】</strong>口诀：“建后筹备组，申可提方案，可后正成立。”原有企业基建设子公司须重设法人，设分公司/分厂可不重设。"
+    },
+    {
+      "id": "p9",
+      "label": "练 9",
+      "type": "multi",
+      "meta": "考点 2/4 · 特点与法律地位",
+      "stem": "下列关于我国建设工程监理特点与法律地位的说法，正确的有（　　）。",
+      "options": [
+        "A. 建设工程监理的服务对象具有单一性，只接受建设单位委托",
+        "B. 建设工程监理在市场准入上实行企业资质和人员资格的双重控制",
+        "C. 工程监理单位不得与被监理工程的造价咨询单位有利害关系",
+        "D. 建设工程监理具有监督功能，等同于政府建设行政主管部门的行政执法监督",
+        "E. 在监理工作范围内，建设单位与施工单位涉及施工合同的联系活动应通过监理单位进行"
+      ],
+      "answer": "ABE",
+      "explain": "<strong>【本题考查】</strong>我国建设工程监理的四大特点及《建筑法》、GB/T 50319—2013 的法律地位规定。<br/><strong>【逐项解析】</strong><br/>• <strong>A、B 对：</strong>分别对应监理四大特点（「单、强、监、双」）中的“服务对象具有单一性”和“市场准入的双重控制（企业资质+人员资格）”。<br/>• <strong>C 错（禁令范围）：</strong>《建筑法》第34条与《质量条例》第35条禁止有利害关系的对象仅限<strong>施工承包单位</strong>及<strong>建筑材料、构配件和设备供应单位</strong>，不含建设单位或造价咨询单位。<br/>• <strong>D 错（监督性质）：</strong>监理的监督功能属于市场化的合同委托与法律授权监督，<strong>不同于</strong>政府建设行政主管部门的行政执法监督。<br/>• <strong>E 对：</strong>对应 GB/T 50319—2013 第1.0.5条原文。<br/><strong>【关联拓展】</strong>四大特点中还有“属于强制推行的制度”和“具有监督功能”。"
+    },
+    {
+      "id": "p10",
+      "label": "练 10",
+      "type": "multi",
+      "meta": "考点 5 · 86号令强制范围",
+      "stem": "根据建设部令第86号《建设工程监理范围和规模标准规定》，下列关于强制监理范围的说法，正确的有（　　）。",
+      "options": [
+        "A. 总投资额刚好为3000万元的商业综合体项目必须实行监理",
+        "B. 建筑面积为5万平方米的成片开发住宅小区必须实行监理",
+        "C. 建筑面积3万平方米的成片开发住宅小区在全国范围内一律免于监理",
+        "D. 总投资额1500万元的乡镇影剧院和800万元国际组织援助饮水项目均必须监理",
+        "E. 高层住宅及地基、结构复杂的多层住宅应当实行监理"
+      ],
+      "answer": "ABDE",
+      "explain": "<strong>【本题考查】</strong>建设部令第86号《建设工程监理范围和规模标准规定》核心细节与“以上”含本数规则。<br/><strong>【逐项解析】</strong><br/>• <strong>A、B 对（含本数）：</strong>规模标准中“以上”包含本数，商业综合体属86号令第四条“商业项目”，刚好3000万元必监；成片住宅小区刚好5万平方米必监。<br/>• <strong>C 错（省级规定）：</strong>依据86号令第五条，5万平方米以下的住宅建设工程<strong>可以实行监理</strong>，具体范围和规模标准由<strong>省、自治区、直辖市人民政府建设行政主管部门规定</strong>，并非全国一律免监。<br/>• <strong>D 对（0元门槛）：</strong>影剧院（第7条二项）与国际组织援助项目（第6条）均无金额门槛，一律强制监理。<br/>• <strong>E 对（特殊住宅）：</strong>86号令第五条原文规定，对高层住宅及地基、结构复杂的多层住宅应当实行监理。<br/><strong>【关联拓展】</strong>注意避坑：博物馆、科技馆、医院、商业综合体均受3000万元门槛限制；只有学校、影剧院、体育场馆不受金额限制。"
+    },
+    {
+      "id": "p11",
+      "label": "练 11",
+      "type": "multi",
+      "meta": "考点 7 · 安全四宗罪",
+      "stem": "根据《建设工程安全生产管理条例》第五十七条，工程监理单位应承担安全管理法律责任的情形有（　　）。",
+      "options": [
+        "A. 未对施工组织设计中的安全技术措施或专项施工方案进行审查",
+        "B. 发现安全事故隐患未及时要求施工单位整改或者暂时停止施工",
+        "C. 施工单位拒不整改或不停止施工，未及时向有关主管部门报告",
+        "D. 未依照法律、法规和工程建设强制性标准实施监理",
+        "E. 未在施工现场配备先进检测仪器设备"
+      ],
+      "answer": "ABCD",
+      "explain": "<strong>【本题考查】</strong>《建设工程安全生产管理条例》第57条：工程监理单位安全管理法律责任“四宗罪”。<br/><strong>【逐项解析】</strong><br/>• <strong>A、B、C、D 对：</strong>逐字对应第57条列举的四类安全违法行为（审方案、促整改/停工、报主管、依强制性标准监理）。<br/>• <strong>E 错（科学性条件）：</strong>“配备先进检测仪器设备”属于教材归纳的监理<strong>科学性</strong>5项能力条件之一，不直接属于第57条列举的法定安全违法情形。<br/><strong>【关联拓展】</strong>第57条的处罚程序是：先<strong>责令限期改正</strong>；逾期未改正的，责令停业整顿，并处<strong>10万元以上30万元以下</strong>罚款。"
+    },
+    {
+      "id": "p12",
+      "label": "练 12",
+      "type": "multi",
+      "meta": "考点 8 · 项目总经理职权",
+      "stem": "根据《关于实行建设项目法人责任制的暂行规定》，下列职权中，属于项目总经理职权的有（　　）。",
+      "options": [
+        "A. 负责筹措建设资金",
+        "B. 负责生产准备工作和培训有关人员",
+        "C. 负责组织项目试生产和单项工程预验收",
+        "D. 组织项目后评价，提出项目后评价报告",
+        "E. 提出项目竣工验收申请报告"
+      ],
+      "answer": "BCD",
+      "explain": "<strong>【本题考查】</strong>项目法人责任制：建设项目董事会（8项）vs 项目总经理（14项）职权区分。<br/><strong>【逐项解析】</strong><br/>• <strong>B、C、D 对（总经理职权）：</strong>分别对应总经理14项职权中的（九）生产准备和培训、（十）组织试生产和单项工程预验收、（十二）组织项目后评价并提出报告。<br/>• <strong>A 错（董事会职权）：</strong>“负责筹措建设资金”属于董事会职权（一）。<br/>• <strong>E 错（董事会职权）：</strong>“负责提出项目竣工验收申请报告”属于董事会职权（六）——注意对比：单项工程预验收归总经理，提出竣工验收申请报告归董事会。<br/><strong>【关联拓展】</strong>同样容易反选的还有：“提出项目开工报告”也归董事会！"
+    },
+    {
+      "id": "p13",
+      "label": "练 13",
+      "type": "multi",
+      "meta": "考点 9 · 发改委16号令",
+      "stem": "依据发改委令第16号《必须招标的工程项目规定》，法定必须招标范围项目中的下列采购，属于必须招标的有（　　）。",
+      "options": [
+        "A. 单项合同估算价 350 万元的施工合同",
+        "B. 单项合同估算价 400 万元的施工合同",
+        "C. 单项合同估算价 220 万元的重要设备采购合同",
+        "D. 单项合同估算价 100 万元的监理服务合同",
+        "E. 单项合同估算价 80 万元的设计服务合同"
+      ],
+      "answer": "BCD",
+      "explain": "<strong>【本题考查】</strong>国家发展改革委令第16号《必须招标的工程项目规定》第5条：强制招标规模标准。<br/><strong>【逐项解析】</strong><br/>• <strong>B、C、D 对：</strong>强制招标单项合同估算价门槛（均含本数）：施工 ≥ <strong>400万元</strong>（B刚好达标）、重要设备材料等货物 ≥ <strong>200万元</strong>（C=220万达标）、勘察/设计/监理等服务 ≥ <strong>100万元</strong>（D刚好达标）。<br/>• <strong>A 错：</strong>350万元 ＜ 400万元施工门槛，未达标。<br/>• <strong>E 错：</strong>80万元 ＜ 100万元服务门槛，未达标。<br/><strong>【关联拓展】</strong>同一项目中可以合并进行的采购，合同估算价<strong>合计</strong>达到上述标准的，也必须招标。"
+    }
+  ],
+  "past": [
+    {
+      "id": "r2026a",
+      "label": "2026 真题 A",
+      "type": "single",
+      "meta": "单选 · 第1或第2题（平台排序有差异）· 对应考点1/3",
+      "stem": "工程监理单位的服务不能完全取代建设单位管理的主要原因是（　　）。",
+      "options": [
+        "A. 工程监理的法定职责只限于工程质量和安全",
+        "B. 工程监理单位不能组织工程设计和施工生产",
+        "C. 工程重大问题决策权需由建设单位行使",
+        "D. 项目整体组织和协调只能由建设单位负责"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>建设工程监理的涵义、服务性特征及与建设单位管理的关系。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对：</strong>工程监理单位是受建设单位委托提供专业化技术服务的独立法人，只能受授权开展目标控制与管理，<strong>不能替代建设单位行使工程重大问题决策权</strong>。<br/>• <strong>A 错：</strong>监理职责不仅限于工程质量和安全，还包括造价控制、进度控制、合同管理、信息管理和组织协调（三控两管一协调 + 安全法定职责）。<br/>• <strong>B 错：</strong>“不直接从事工程设计和施工”是监理服务性的表现，但建设单位本身通常也不直接施工，这不是监理不能取代建设单位管理的主要原因。<br/>• <strong>D 错：</strong>监理单位实际承担“工程建设相关方关系协调”职责，并非全部组织协调只能由建设单位负责。<br/><strong>【关联拓展】</strong>服务性核心记忆：动口不动手、不替代甲方决策、不替代乙方承担质量安全主体责任。"
+    },
+    {
+      "id": "r2026d",
+      "label": "2026 真题 D",
+      "type": "single",
+      "meta": "单选 · 第4题（确切题号待交叉核对）· 对应考点8",
+      "stem": "根据项目法人责任制，下列管理职权中，属于董事会的是（　　）。",
+      "options": [
+        "A. 负责生产准备工作",
+        "B. 负责组织项目试生产",
+        "C. 负责筹措建设资金",
+        "D. 负责组织编制初步设计文件"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>项目法人责任制（计建设〔1996〕673号）：董事会职权 vs 项目总经理职权。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对（董事会职权）：</strong>“负责筹措建设资金”是董事会8项职权的第（一）项。<br/>• <strong>A 错（总经理职权）：</strong>“负责生产准备工作和培训有关人员”属总经理职权（九）。<br/>• <strong>B 错（总经理职权）：</strong>“负责组织项目试生产和单项工程预验收”属总经理职权（十）。<br/>• <strong>D 错（总经理职权）：</strong>“组织编制项目初步设计文件提交董事会审查”属总经理职权（一）；董事会负责的是“审核、上报”初步设计和概算文件。<br/><strong>【关联拓展】</strong>背熟动词切分：董事会（筹、审、报、提、定、聘、解）vs 总经理（编、组、控、调、拟、评）。"
+    },
+    {
+      "id": "r2024_1",
+      "label": "历年真题 1",
+      "type": "single",
+      "meta": "2024年真题 · 题号待核（干扰项按考点补齐，正确项与记录一致）",
+      "stem": "根据规定，建设工程监理的实施范围是（　　）。",
+      "options": [
+        "A. 勘察设计阶段",
+        "B. 招标投标阶段",
+        "C. 施工阶段",
+        "D. 保修阶段"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>GB/T 50319—2013 第2.0.1 & 2.0.2条：建设工程监理的实施范围。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对：</strong>严格意义上的“建设工程监理”仅在<strong>施工阶段</strong>实施。<br/>• <strong>A、D 错（相关服务）：</strong>勘察、设计、保修阶段提供的服务属于“相关服务”。<br/>• <strong>B 错（相关服务/咨询）：</strong>招标投标阶段代理或咨询不属于施工阶段建设工程监理。<br/><strong>【关联拓展】</strong>建设单位可在委托监理时将相关服务一并委托，但须在书面监理合同中单独明确范围、内容、期限和酬金。"
+    },
+    {
+      "id": "r2024_2",
+      "label": "历年真题 2",
+      "type": "single",
+      "meta": "2024年真题 · 土狗汇编排第1题（具体题序待交叉核对）",
+      "stem": "下列工作内容中，体现工程监理科学性的是（　　）。",
+      "options": [
+        "A. 在建设单位授权范围内控制工程质量、进度、造价",
+        "B. 积累丰富的工程技术、经济资料和数据",
+        "C. 按照工程监理合同及有关工程合同实施监理",
+        "D. 客观、公平地调解建设单位和施工单位之间的争议"
+      ],
+      "answer": "B",
+      "explain": "<strong>【本题考查】</strong>建设工程监理的四大性质（重点考查科学性的5项条件）。<br/><strong>【逐项解析】</strong><br/>• <strong>B 对（科学性）：</strong>教材归纳科学性须具备的5项条件之一就是“<strong>积累丰富的工程技术、经济资料和数据</strong>”。<br/>• <strong>A 错（服务性）：</strong>在建设单位授权范围内控制质量、进度、造价，体现的是<strong>服务性</strong>。<br/>• <strong>C 错（执业依据/守法诚信）：</strong>按监理合同及有关工程合同实施监理，属于监理的实施依据与合同履约要求。<br/>• <strong>D 错（公平性）：</strong>客观、公平调解建设单位与施工单位之间的争议，体现的是<strong>公平性</strong>。<br/><strong>【关联拓展】</strong>看到“骨干队伍、管理制度方法、检测仪器设备、技术经济资料和数据”四个题眼，直接锁定科学性。"
+    },
+    {
+      "id": "r2023",
+      "label": "历年真题 3",
+      "type": "single",
+      "meta": "2023年真题 · 题号待核",
+      "stem": "根据《建设工程质量管理条例》，下列建设工程中，必须实行监理的是（　　）。",
+      "options": [
+        "A. 国有资金控股的工程",
+        "B. 基础设施工程",
+        "C. 利用国际组织贷款的工程",
+        "D. 公共卫生工程"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>《建设工程质量管理条例》第12条 & 86号令：强制实行监理的工程范围（无门槛 vs 3000万门槛）。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对（无金额门槛）：</strong>利用外国政府或者国际组织贷款、援助资金的工程（86号令第6条），不论投资大小一律强制监理。<br/>• <strong>A 错（招标条件串台）：</strong>“国有资金投资、控股或占主导地位”是《招标投标法》判定<strong>必须招标</strong>的条件，不是强制监理条件！<br/>• <strong>B 错（缺3000万门槛）：</strong>基础设施工程须同时满足“关系社会公共利益、公众安全”且<strong>总投资额在3000万元以上</strong>才强制监理，题干未给金额。<br/>• <strong>D 错（缺3000万门槛）：</strong>公共卫生工程属86号令第4条大中型公用事业工程，同样需要<strong>总投资额在3000万元以上</strong>才强制监理。<br/><strong>【关联拓展】</strong>无金额门槛必监项目口诀：“王外校影体”（国家重点、外援贷款、学校、影剧院、体育场馆）。"
+    },
+    {
+      "id": "r2022",
+      "label": "历年真题 4",
+      "type": "single",
+      "meta": "2022年11月真题 · 题号待核（干扰项按考点补齐，正确项与记录一致）",
+      "stem": "实施建设工程监理的前提是（　　）。",
+      "options": [
+        "A. 已取得建设工程施工许可证",
+        "B. 施工图设计文件已审查合格",
+        "C. 工程监理单位已编制完成监理规划",
+        "D. 已订立监理书面合同"
+      ],
+      "answer": "D",
+      "explain": "<strong>【本题考查】</strong>《建筑法》第31条 & GB/T 50319—2013 第1.0.3条：实施建设工程监理的前提。<br/><strong>【逐项解析】</strong><br/>• <strong>D 对：</strong>实施建设工程监理前，建设单位应委托具有相应资质的工程监理单位，并以<strong>书面形式</strong>订立建设工程监理合同，这是监理履职的法定前提。<br/>• <strong>A 错（开工前提）：</strong>取得施工许可证是工程正式开工的法定手续，且办理施工许可前通常反而需要先确定监理单位。<br/>• <strong>B 错（施工依据）：</strong>施工图审查合格是图纸可用于施工的前提，不是确立监理委托关系的前提。<br/>• <strong>C 错（签约之后）：</strong>监理规划要依据监理合同来编制，属于订立书面监理合同之后的工作。<br/><strong>【关联拓展】</strong>紧接着签约之后、工程开工前，建设单位还应将监理单位名称、范围内容权限及总监姓名书面通知施工单位（第1.0.4条）。"
+    },
+    {
+      "id": "r2017",
+      "label": "历年真题 5",
+      "type": "single",
+      "meta": "2017年真题 · 题号待核",
+      "stem": "根据《建设工程监理范围和规模标准规定》，可不实行监理的工程是总投资额为3000万元以下的（　　）。",
+      "options": [
+        "A. 学校",
+        "B. 体育场",
+        "C. 影剧院工程",
+        "D. 商场"
+      ],
+      "answer": "D",
+      "explain": "<strong>【本题考查】</strong>86号令第4条（3000万元门槛公用事业）vs 第7条第（二）项（无门槛项目）辨析。<br/><strong>【逐项解析】</strong><br/>• <strong>D 对（可不实行）：</strong>商场属于86号令第4条“体育、旅游、<strong>商业</strong>等项目”，需总投资额在<strong>3000万元以上</strong>才必须监理；3000万元以下可不实行强制监理。<br/>• <strong>A、B、C 错（均必监）：</strong>学校、体育场馆、影剧院均在86号令第7条第（二）项中，属于“王外校影体”VIP直通门，无论投资是否达到3000万元均必须实行监理。<br/><strong>【关联拓展】</strong>注意一字之差：一般的“体育”类项目在3000万门槛内，但具体到“体育场馆”则无金额门槛必监。"
+    },
+    {
+      "id": "r_old",
+      "label": "历年真题 6",
+      "type": "single",
+      "meta": "历年真题 · 年份及题号待核",
+      "stem": "建设工程监理的性质可概括为科学性、独立性和（　　）。",
+      "options": [
+        "A. 公正性、创新性",
+        "B. 创新性、服务性",
+        "C. 服务性、公平性",
+        "D. 公平性、公开性"
+      ],
+      "answer": "C",
+      "explain": "<strong>【本题考查】</strong>现行教材对建设工程监理四大性质的完整概括。<br/><strong>【逐项解析】</strong><br/>• <strong>C 对：</strong>四大性质为：<strong>服务性、科学性、独立性、公平性</strong>。<br/>• <strong>A、B 错：</strong>“创新性”不属于监理四大性质；另外“公正性”为早期旧版教材提法，现行教材已统一规范为“公平性”。<br/>• <strong>D 错：</strong>“公开性”不属于监理四大性质，属于招标投标活动“公开、公平、公正和诚实信用”原则中的干扰项。<br/><strong>【关联拓展】</strong>注意对比 GB/T 50319—2013 第1.0.9条的工作准则：“公平、独立、诚信、科学”（无“服务性”，多了“诚信”）。"
+    }
+  ],
+  "pastExtraHtml": "<div class=\"box box-memory\" style=\"margin-top:16px;\">\n      <div class=\"box-title\">🔍 其余高频子考点真题检索词指引（供对照纸质真题册/App核查）</div>\n      <div class=\"table-wrap\"><table>\n        <thead><tr><th style=\"width:22%;\">考点定位</th><th style=\"width:56%;\">真题常见检索关键词</th><th style=\"width:22%;\">回查本页考点</th></tr></thead>\n        <tbody>\n          <tr><td><strong>强制监理细节</strong></td><td>“5万平方米”“高层住宅”“复杂多层住宅”“博物馆/图书馆”“污水处理厂”</td><td>模块二 · 考点 5</td></tr>\n          <tr><td><strong>签字与监督权限</strong></td><td>“未经监理工程师签字”“未经总监理工程师签字”“旁站、巡视和平行检验”“1.0.4书面通知”</td><td>模块一/二 · 考点 1/6</td></tr>\n          <tr><td><strong>罚款与禁注期限</strong></td><td>“50万至100万”“10万至30万”“25%至50%”“1倍至2倍”“5%至10%”“停止执业1年 / 3个月至1年”“终身不予注册”</td><td>模块二 · 考点 7</td></tr>\n          <tr><td><strong>必须招标标准</strong></td><td>“400万元”“200万元”“100万元”“施工单项合同”“重要设备材料”“勘察设计监理服务”</td><td>模块三 · 考点 9</td></tr>\n        </tbody>\n      </table></div>\n    </div>"
+}
