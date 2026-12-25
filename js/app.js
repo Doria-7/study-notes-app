@@ -12,9 +12,11 @@ import {
   verifyGitHubConfig
 } from './sync.js';
 import {
-  AI_CHAPTER_PROMPT,
+  GEMINI_DAILY_PROMPT,
   parseChapterFromText,
-  normalizeChapterData
+  normalizeChapterData,
+  resolveUniqueChapterId,
+  mergeIntoExistingChapter
 } from './importer.js';
 
 // ---------- Global App State ----------
@@ -25,6 +27,7 @@ const app = {
     activeChapterId: 'fg_ch1',
     theme: 'light',
     quizMode: 'single',
+    wrongMode: 'list',
     syncConfig: null,
     lastSyncedAt: null
   },
@@ -38,6 +41,9 @@ const app = {
   collapsedKd: {},
   wrongStatus: 'active', // 'active' | 'solved'
   wrongChapter: 'all',
+  wrongIndex: 0,
+  wrongExpandAll: false,
+  wrongNoteOpen: {},     // { [qKey]: true }
   wrongRedo: {},         // { [qKey]: { active: bool, chosen: [], graded: null } }
   syncing: false
 };
@@ -69,7 +75,6 @@ function renderClozeText(text) {
 
 function renderExplain(explain) {
   if (!explain) return '暂无解析';
-  // If already contains HTML tags (e.g. Chapter 1 legacy data), keep formatting
   if (/<(strong|br|p|div|ul|li|span)\b/i.test(explain)) {
     return explain;
   }
@@ -97,10 +102,55 @@ function scoreQuestion(q, chosenArr) {
   return { score: 0, max, status: 'bad' };
 }
 
+function getChapterDisplay(ch) {
+  if (!ch) return { dayNum: null, dayBadge: '', chapterName: '', displayTitle: '选择任务', fullLabel: '选择任务' };
+  const dayNum = typeof ch.day === 'number' && ch.day > 0 ? ch.day : null;
+  const dayBadge = ch.dayLabel || (dayNum ? `Day ${dayNum}` : '');
+  const displayTitle = ch.title || ch.chapter || '未命名';
+  const chapterName = ch.chapter || displayTitle;
+  const fullLabel = dayBadge ? `${dayBadge} · ${displayTitle}` : displayTitle;
+  return { dayNum, dayBadge, chapterName, displayTitle, fullLabel };
+}
+
+function getChapterStats(ch) {
+  const pList = ch.practice || [];
+  const rList = ch.past || [];
+  const totalQ = pList.length + rList.length;
+  let gradedQ = 0;
+  let wrongQ = 0;
+  const checkList = (kind, list) => {
+    for (const q of list) {
+      const rec = app.progress.questions[qKey(ch.id, kind, q.id)];
+      if (rec) {
+        if (rec.graded) gradedQ++;
+        if (rec.wrong && !rec.solved) wrongQ++;
+      }
+    }
+  };
+  checkList('practice', pList);
+  checkList('past', rList);
+
+  const kds = ch.kaodian || [];
+  let masteredKd = 0;
+  for (const k of kds) {
+    const m = app.progress.mastered[kdKey(ch.id, k.id)];
+    if (m && m.value) masteredKd++;
+  }
+  return { totalQ, gradedQ, wrongQ, totalKd: kds.length, masteredKd };
+}
+
 function getVisibleChapters() {
   return Object.values(app.chapters)
     .filter((ch) => ch && !ch.deleted)
     .sort((a, b) => {
+      const aHasDay = typeof a.day === 'number' && a.day > 0;
+      const bHasDay = typeof b.day === 'number' && b.day > 0;
+      if (aHasDay && bHasDay) {
+        if (a.day !== b.day) return a.day - b.day;
+        return (a.updatedAt || 0) - (b.updatedAt || 0);
+      }
+      if (aHasDay && !bHasDay) return -1;
+      if (!aHasDay && bHasDay) return 1;
       if (a.builtIn && !b.builtIn) return -1;
       if (!a.builtIn && b.builtIn) return 1;
       return (a.title || '').localeCompare(b.title || '', 'zh-CN');
@@ -138,9 +188,19 @@ function getWrongEntries() {
     const list = kind === 'past' ? (ch.past || []) : (ch.practice || []);
     const q = list.find((item) => item.id === qId);
     if (!q) continue;
-    entries.push({ key, chapterId, chapterTitle: ch.title, kind, q, rec });
+    const disp = getChapterDisplay(ch);
+    entries.push({
+      key,
+      chapterId,
+      chapterDay: disp.dayNum,
+      chapterDayBadge: disp.dayBadge,
+      chapterTitle: disp.fullLabel,
+      chapterShortTitle: disp.displayTitle,
+      kind,
+      q,
+      rec
+    });
   }
-  // Sort: highest wrongCount first, then most recent
   entries.sort((a, b) => {
     const wc = (b.rec.wrongCount || 1) - (a.rec.wrongCount || 1);
     if (wc !== 0) return wc;
@@ -165,7 +225,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
 async function copyText(text) {
@@ -247,13 +307,16 @@ async function ensureBuiltInChapters() {
 function renderTopbar() {
   const bar = document.getElementById('topbarInner');
   const ch = getActiveChapter();
-  const chLabel = ch ? ch.title : '选择章节';
+  const disp = getChapterDisplay(ch);
+  const pickerInner = disp.dayBadge
+    ? `<span class="day-badge" style="font-size:11px;padding:1px 6px;">${escapeHtml(disp.dayBadge)}</span><span class="ch-name">${escapeHtml(disp.displayTitle)}</span>`
+    : `<span class="ch-name">${escapeHtml(disp.displayTitle)}</span>`;
 
   if (app.activeTab === 'quiz') {
     const isSingle = app.meta.quizMode !== 'list';
     bar.innerHTML = `
       <button class="chapter-picker-btn" id="btnPickChapter">
-        <span class="ch-name">${escapeHtml(chLabel)}</span>
+        ${pickerInner}
         <span class="ch-chevron">▾</span>
       </button>
       <div class="topbar-actions">
@@ -271,12 +334,12 @@ function renderTopbar() {
   } else if (app.activeTab === 'study') {
     bar.innerHTML = `
       <button class="chapter-picker-btn" id="btnPickChapter">
-        <span class="ch-name">${escapeHtml(chLabel)}</span>
+        ${pickerInner}
         <span class="ch-chevron">▾</span>
       </button>
       <div class="topbar-actions">
         <button class="icon-pill-btn ${app.blurMode ? 'active' : ''}" id="btnToggleBlur">
-          ${app.blurMode ? '遮罩开' : '背诵遮罩'}
+          ${app.blurMode ? '👁️ 遮罩开' : '🙈 遮罩'}
         </button>
       </div>
     `;
@@ -291,15 +354,23 @@ function renderTopbar() {
     };
   } else if (app.activeTab === 'wrong') {
     const activeCount = getWrongEntries().filter((e) => !e.rec.solved).length;
+    const isSingle = app.meta.wrongMode === 'single';
     bar.innerHTML = `
       <h1 class="topbar-title">错题本 ${activeCount ? `(${activeCount})` : ''}</h1>
       <div class="topbar-actions">
+        <button class="icon-pill-btn" id="btnToggleWrongMode">${isSingle ? '列表' : '逐题'}</button>
         <button class="icon-pill-btn ${app.wrongStatus === 'active' ? 'active' : ''}" id="btnWrongActive">待攻克</button>
         <button class="icon-pill-btn ${app.wrongStatus === 'solved' ? 'active' : ''}" id="btnWrongSolved">已攻克</button>
       </div>
     `;
-    bar.querySelector('#btnWrongActive').onclick = () => { app.wrongStatus = 'active'; render(); };
-    bar.querySelector('#btnWrongSolved').onclick = () => { app.wrongStatus = 'solved'; render(); };
+    bar.querySelector('#btnToggleWrongMode').onclick = async () => {
+      app.meta.wrongMode = isSingle ? 'list' : 'single';
+      app.wrongIndex = 0;
+      await saveMeta(app.meta);
+      render();
+    };
+    bar.querySelector('#btnWrongActive').onclick = () => { app.wrongStatus = 'active'; app.wrongIndex = 0; render(); };
+    bar.querySelector('#btnWrongSolved').onclick = () => { app.wrongStatus = 'solved'; app.wrongIndex = 0; render(); };
   } else {
     const isDark = app.meta.theme === 'dark';
     bar.innerHTML = `
@@ -430,6 +501,14 @@ async function saveQuestionNote(key, noteText) {
 }
 
 // ---------- Quiz View Render ----------
+function buildDailyGoalHtml(ch) {
+  if (!ch || !ch.dailyGoal) return '';
+  const disp = getChapterDisplay(ch);
+  const prefix = disp.dayBadge ? `${disp.dayBadge} 任务目标` : '学习目标';
+  const chExtra = ch.chapter && ch.chapter !== ch.title ? ` · ${ch.chapter}` : '';
+  return `<div class="daily-goal-card"><strong>${escapeHtml(prefix)}${escapeHtml(chExtra)}：</strong>${escapeHtml(ch.dailyGoal)}</div>`;
+}
+
 function buildQuestionCardHtml(ch, kind, q, idx, total, isSingleMode) {
   const key = qKey(ch.id, kind, q.id);
   const rec = app.progress.questions[key] || {};
@@ -489,9 +568,9 @@ function buildQuestionCardHtml(ch, kind, q, idx, total, isSingleMode) {
       ${listFooter}
       ${resultHtml}
       <details class="q-explain" ${graded ? 'open' : ''}>
-        <summary>答案与解析</summary>
+        <summary>查看参考答案与解析</summary>
         <div class="q-explain-body">
-          <strong>参考答案：${escapeHtml(q.answer)}</strong><br/>
+          <strong>参考答案：${escapeHtml(q.answer || '待补充')}</strong><br/>
           ${renderExplain(q.explain)}
         </div>
       </details>
@@ -512,8 +591,8 @@ function renderQuizView() {
     container.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">📚</div>
-        <div class="empty-title">还没有章节</div>
-        <p class="empty-sub">去右下角「题库」导入或同步章节吧</p>
+        <div class="empty-title">还没有学习任务</div>
+        <p class="empty-sub">去右下角「题库」一键粘贴 Gemini 今日任务吧</p>
       </div>
     `;
     return;
@@ -525,7 +604,8 @@ function renderQuizView() {
 
   if (app.quizIndex >= list.length) app.quizIndex = Math.max(0, list.length - 1);
 
-  // Segmented toggle (only show both if chapter has both practice & past)
+  const goalHtml = buildDailyGoalHtml(ch);
+
   let segHtml = '';
   if (pList.length && rList.length) {
     segHtml = `
@@ -543,18 +623,17 @@ function renderQuizView() {
   if (!list.length) {
     bottomBar.classList.add('hidden');
     pageContent.classList.add('no-quiz-bar');
-    container.innerHTML = `${segHtml}
+    container.innerHTML = `${goalHtml}${segHtml}
       <div class="empty-state">
         <div class="empty-icon">✍️</div>
-        <div class="empty-title">这一章暂无题目</div>
-        <p class="empty-sub">去「考点」复习，或在「题库」手动加题</p>
+        <div class="empty-title">这一天暂无题目</div>
+        <p class="empty-sub">去「考点」复习，或在「题库」导入/加题</p>
       </div>
     `;
     bindQuizEvents(container, ch, list);
     return;
   }
 
-  // Score summary if any graded
   let totalScore = 0, maxScore = 0, gradedCnt = 0, okCnt = 0;
   list.forEach((q) => {
     const rec = app.progress.questions[qKey(ch.id, app.quizKind, q.id)];
@@ -588,9 +667,8 @@ function renderQuizView() {
         <button class="sheet-trigger-btn" id="btnAnswerSheet">答题卡</button>
       </div>
     `;
-    container.innerHTML = segHtml + scoreStripHtml + progressHtml + buildQuestionCardHtml(ch, app.quizKind, q, app.quizIndex, list.length, true);
+    container.innerHTML = goalHtml + segHtml + scoreStripHtml + progressHtml + buildQuestionCardHtml(ch, app.quizKind, q, app.quizIndex, list.length, true);
 
-    // Sticky bottom navigation bar for single-question mode
     if (app.activeTab === 'quiz') {
       const rec = app.progress.questions[qKey(ch.id, app.quizKind, q.id)];
       const isGraded = Boolean(rec && rec.graded);
@@ -614,7 +692,7 @@ function renderQuizView() {
     pageContent.classList.add('no-quiz-bar');
     const cardsHtml = list.map((q, i) => buildQuestionCardHtml(ch, app.quizKind, q, i, list.length, false)).join('');
     const extraHtml = app.quizKind === 'past' && ch.pastExtraHtml ? ch.pastExtraHtml : '';
-    container.innerHTML = segHtml + scoreStripHtml + cardsHtml + extraHtml;
+    container.innerHTML = goalHtml + segHtml + scoreStripHtml + cardsHtml + extraHtml;
   }
 
   bindQuizEvents(container, ch, list);
@@ -687,8 +765,32 @@ function openAnswerGridSheet(ch, list) {
   });
 }
 
-// ---------- Study View (Kaodian & Flashcards) ----------
-function buildKaodianBodyHtml(kd) {
+// ---------- Study View (Restored Original Kaodian & Flashcards) ----------
+function buildMiniQuizBoxHtml(tqId, mq) {
+  const isMulti = mq.type === 'multi';
+  const optsHtml = (mq.options || []).map((optStr, i) => {
+    const { key } = parseOptionParts(optStr, i);
+    return `<li class="mini-opt" data-key="${key}" onclick="selectMiniOpt('${tqId}', '${key}', ${isMulti})"><span>${escapeHtml(optStr)}</span></li>`;
+  }).join('');
+  return `
+    <div class="box box-teach" id="${tqId}">
+      <div class="box-title">💡 ${escapeHtml(mq.title || (isMulti ? '以题促学（多选）' : '以题促学（单选）'))}</div>
+      <p style="font-weight:600;">${escapeHtml(mq.stem)}</p>
+      <ul class="mini-opts">${optsHtml}</ul>
+      <div class="mini-actions">
+        <button class="btn btn-primary" onclick="checkMiniQ('${tqId}', '${escapeHtml(mq.answer)}')">核对答案</button>
+        <button class="btn" onclick="resetMiniQ('${tqId}')">重选</button>
+        <span class="mini-status" id="${tqId}_status" style="font-size:13px;font-weight:700;"></span>
+      </div>
+      <details class="ans-details" id="${tqId}_exp">
+        <summary>查看参考答案与破题点拨</summary>
+        <div class="ans-body"><strong>参考答案：${escapeHtml(mq.answer)}</strong><br/>${renderExplain(mq.explain)}</div>
+      </details>
+    </div>
+  `;
+}
+
+function buildKaodianBodyHtml(chId, kd) {
   if (kd.bodyHtml) return kd.bodyHtml;
   let html = '';
   if (kd.points && kd.points.length) {
@@ -697,15 +799,21 @@ function buildKaodianBodyHtml(kd) {
   if (kd.quoteText) {
     html += `
       <div class="box box-quote">
-        ${kd.quoteTitle ? `<div class="box-title">📜 ${escapeHtml(kd.quoteTitle)}</div>` : ''}
+        ${kd.quoteTitle ? `<div class="box-title">📜 ${escapeHtml(kd.quoteTitle)}</div>` : '<div class="box-title">📜 对应原文原话</div>'}
         <p>${renderClozeText(kd.quoteText)}</p>
       </div>
     `;
   }
+  if (kd.miniQuizzes && kd.miniQuizzes.length) {
+    kd.miniQuizzes.forEach((mq, idx) => {
+      const safeId = `mq_${chId}_${kd.id}_${idx}`.replace(/[^a-zA-Z0-9_]/g, '_');
+      html += buildMiniQuizBoxHtml(safeId, mq);
+    });
+  }
   if (kd.memoryTip) {
     html += `
       <div class="box box-memory">
-        <div class="box-title">★ 速记口诀</div>
+        <div class="box-title">★ 记忆知识点：速记口诀</div>
         <p>${renderClozeText(kd.memoryTip)}</p>
       </div>
     `;
@@ -713,24 +821,42 @@ function buildKaodianBodyHtml(kd) {
   return html || '<p style="color:var(--muted);">暂无详细内容</p>';
 }
 
+function buildModuleBannerHtml(modText, modItems, explicitSub) {
+  const parts = String(modText || '').split(/\s*[·•：:]\s*/);
+  const tag = parts.length > 1 ? parts[0] : '';
+  const title = parts.length > 1 ? parts.slice(1).join(' · ') : modText;
+  let sub = explicitSub || '';
+  if (!sub && modItems && modItems.length > 1) {
+    sub = `${modItems[0].code}～${modItems[modItems.length - 1].code} · 共 ${modItems.length} 项`;
+  }
+  return `
+    <div class="module-banner" data-mod-banner="${escapeHtml(modText)}">
+      ${tag ? `<span class="m-tag">${escapeHtml(tag)}</span>` : ''}
+      <span class="m-title">${escapeHtml(title)}</span>
+      ${sub ? `<span class="m-sub">${escapeHtml(sub)}</span>` : ''}
+    </div>
+  `;
+}
+
 function renderStudyView() {
   const container = document.getElementById('view-study');
   const ch = getActiveChapter();
   if (!ch) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">暂无章节</div></div>`;
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">暂无学习内容</div></div>`;
     return;
   }
 
   const kds = ch.kaodian || [];
   const fcs = ch.flashcards || [];
+  const goalHtml = buildDailyGoalHtml(ch);
 
   const segHtml = (kds.length && (fcs.length || ch.compareTable)) ? `
     <div class="segmented">
       <button class="seg-btn ${app.studySubTab === 'kaodian' ? 'active' : ''}" data-study-tab="kaodian">
-        考点精讲 <span class="seg-count">${kds.length}</span>
+        📖 考点精讲 <span class="seg-count">${kds.length}</span>
       </button>
       <button class="seg-btn ${app.studySubTab === 'cards' ? 'active' : ''}" data-study-tab="cards">
-        速记闪卡 <span class="seg-count">${fcs.length}</span>
+        🃏 速记闪卡 & 对比 <span class="seg-count">${fcs.length}</span>
       </button>
     </div>
   ` : '';
@@ -744,9 +870,10 @@ function renderStudyView() {
 
   if (!kds.length && !fcs.length && !ch.compareTable) {
     container.innerHTML = `
+      ${goalHtml}
       <div class="empty-state">
         <div class="empty-icon">📖</div>
-        <div class="empty-title">这一章只有练习题</div>
+        <div class="empty-title">这一天只有练习题</div>
         <p class="empty-sub">点击左下角「刷题」直接开始做题</p>
       </div>
     `;
@@ -754,52 +881,100 @@ function renderStudyView() {
   }
 
   if (app.studySubTab === 'kaodian') {
-    const kw = app.studySearch.trim().toLowerCase();
-    const filtered = kds.filter((k) => {
-      if (!kw) return true;
-      const hay = [k.code, k.title, k.module, ...(k.keywords || []), ...(k.points || []), k.bodyHtml || ''].join(' ').toLowerCase();
-      return hay.includes(kw);
+    const masteredCnt = kds.filter((k) => {
+      const m = app.progress.mastered[kdKey(ch.id, k.id)];
+      return m && m.value;
+    }).length;
+
+    // Group items by module for rich banner subtitles
+    const modGroups = new Map();
+    kds.forEach((k) => {
+      if (k.module) {
+        if (!modGroups.has(k.module)) modGroups.set(k.module, []);
+        modGroups.get(k.module).push(k);
+      }
     });
 
     let lastModule = null;
-    const cardsHtml = filtered.map((k) => {
+    const cardsHtml = kds.map((k) => {
       let modHtml = '';
       if (k.module && k.module !== lastModule) {
         lastModule = k.module;
-        modHtml = `<div class="module-label">${escapeHtml(k.module)}</div>`;
+        modHtml = buildModuleBannerHtml(k.module, modGroups.get(k.module), k.moduleSub);
       }
       const mKey = kdKey(ch.id, k.id);
       const isMastered = Boolean(app.progress.mastered[mKey] && app.progress.mastered[mKey].value);
       const isCollapsed = Boolean(app.collapsedKd[mKey]);
+      const searchHay = [k.code, k.title, k.module, ...(k.keywords || []), ...(k.points || []), k.quoteText || '', k.memoryTip || ''].join(' ').toLowerCase();
       return `
         ${modHtml}
-        <article class="kd-card ${isCollapsed ? 'collapsed' : ''}" data-kd-card="${escapeHtml(mKey)}">
+        <article class="kd-card ${isCollapsed ? 'collapsed' : ''}" data-kd-card="${escapeHtml(mKey)}" data-kd-mod="${escapeHtml(k.module || '')}" data-search="${escapeHtml(searchHay)}">
           <div class="kd-head" data-toggle-kd="${escapeHtml(mKey)}">
             <div class="kd-head-left">
               <span class="kd-code">${escapeHtml(k.code)}</span>
               <span class="kd-title">${escapeHtml(k.title)}</span>
             </div>
-            <button class="kd-master-btn ${isMastered ? 'done' : ''}" data-master-kd="${escapeHtml(mKey)}">
-              ${isMastered ? '✓ 已掌握' : '标记掌握'}
-            </button>
+            <div class="kd-head-right">
+              <button class="kd-master-btn ${isMastered ? 'done' : ''}" data-master-kd="${escapeHtml(mKey)}">
+                ${isMastered ? '✓ 已掌握' : '标记掌握'}
+              </button>
+              <span class="kd-chevron">▼</span>
+            </div>
           </div>
-          <div class="kd-body">${buildKaodianBodyHtml(k)}</div>
+          <div class="kd-body">${buildKaodianBodyHtml(ch.id, k)}</div>
         </article>
       `;
     }).join('');
 
     container.innerHTML = `
+      ${goalHtml}
       ${segHtml}
-      <input type="search" class="search-bar" id="studySearchInput" placeholder="搜索考点关键词..." value="${escapeHtml(app.studySearch)}" />
-      ${cardsHtml || '<div class="empty-state"><div class="empty-title">没有匹配的考点</div></div>'}
+      <input type="search" class="search-bar" id="studySearchInput" placeholder="筛选考点（如：3000万、董事会、58条）" value="${escapeHtml(app.studySearch)}" />
+      <div class="view-toolbar">
+        <span class="toolbar-stat" id="kdMasterStat">已掌握 ${masteredCnt} / ${kds.length}</span>
+        <div class="toolbar-btns">
+          <button class="btn btn-xs" id="btnExpandAllKd">全部展开</button>
+          <button class="btn btn-xs" id="btnCollapseAllKd">全部折叠</button>
+        </div>
+      </div>
+      <div id="kdListWrap">${cardsHtml}</div>
+      <div class="empty-state" id="kdSearchEmpty" style="display:none;"><div class="empty-title">没有匹配的考点</div></div>
     `;
+
+    // Non-destructive live search filter (prevents iOS Chinese IME focus jump)
+    const applyKdFilter = () => {
+      const kw = app.studySearch.trim().toLowerCase();
+      let visibleCount = 0;
+      const visibleMods = new Set();
+      container.querySelectorAll('.kd-card').forEach((card) => {
+        const match = !kw || (card.dataset.search || '').includes(kw) || card.innerText.toLowerCase().includes(kw);
+        card.style.display = match ? '' : 'none';
+        if (match) {
+          visibleCount++;
+          if (card.dataset.kdMod) visibleMods.add(card.dataset.kdMod);
+        }
+      });
+      container.querySelectorAll('[data-mod-banner]').forEach((banner) => {
+        banner.style.display = (!kw || visibleMods.has(banner.dataset.modBanner)) ? '' : 'none';
+      });
+      const emptyEl = container.querySelector('#kdSearchEmpty');
+      if (emptyEl) emptyEl.style.display = visibleCount === 0 ? '' : 'none';
+    };
 
     const searchInput = container.querySelector('#studySearchInput');
     searchInput.oninput = (e) => {
       app.studySearch = e.target.value;
-      renderStudyView();
-      const el = document.getElementById('studySearchInput');
-      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      applyKdFilter();
+    };
+    if (app.studySearch) applyKdFilter();
+
+    container.querySelector('#btnExpandAllKd').onclick = () => {
+      kds.forEach((k) => { app.collapsedKd[kdKey(ch.id, k.id)] = false; });
+      container.querySelectorAll('.kd-card').forEach((c) => c.classList.remove('collapsed'));
+    };
+    container.querySelector('#btnCollapseAllKd').onclick = () => {
+      kds.forEach((k) => { app.collapsedKd[kdKey(ch.id, k.id)] = true; });
+      container.querySelectorAll('.kd-card').forEach((c) => c.classList.add('collapsed'));
     };
 
     container.querySelectorAll('[data-toggle-kd]').forEach((el) => {
@@ -821,15 +996,31 @@ function renderStudyView() {
         await saveProgress(app.progress);
         btn.classList.toggle('done', !cur);
         btn.textContent = !cur ? '✓ 已掌握' : '标记掌握';
+        const nowMastered = kds.filter((k) => {
+          const m = app.progress.mastered[kdKey(ch.id, k.id)];
+          return m && m.value;
+        }).length;
+        const statEl = container.querySelector('#kdMasterStat');
+        if (statEl) statEl.textContent = `已掌握 ${nowMastered} / ${kds.length}`;
       };
     });
   } else {
+    const fcToolbarHtml = fcs.length ? `
+      <div class="view-toolbar">
+        <span class="toolbar-stat">🃏 共 ${fcs.length} 张速记卡</span>
+        <div class="toolbar-btns">
+          <button class="btn btn-xs" id="btnExpandAllFc">全部展开答案</button>
+          <button class="btn btn-xs" id="btnCollapseAllFc">全部收起背诵</button>
+        </div>
+      </div>
+    ` : '';
+
     const fcHtml = fcs.map((fc) => `
       <div class="fc-card">
         <div class="fc-tag">${escapeHtml(fc.tag)}</div>
         <div class="fc-q">${escapeHtml(fc.q)}</div>
         <details class="fc-details">
-          <summary>查看答案</summary>
+          <summary>点击展开答案与口诀</summary>
           <div class="fc-a">${fc.aHtml ? fc.aHtml : renderClozeText(fc.a)}</div>
         </details>
       </div>
@@ -839,19 +1030,25 @@ function renderStudyView() {
     if (ch.compareTable && ch.compareTable.rows && ch.compareTable.rows.length) {
       const ths = (ch.compareTable.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join('');
       const trs = ch.compareTable.rows.map((row) =>
-        `<tr>${row.map((cell) => `<td>${/<[a-z]/i.test(cell) ? cell : escapeHtml(cell)}</td>`).join('')}</tr>`
+        `<tr>${row.map((cell) => `<td>${/<[a-z]/i.test(cell) ? cell : renderClozeText(cell)}</td>`).join('')}</tr>`
       ).join('');
       cmpHtml = `
-        <div class="module-label">${escapeHtml(ch.compareTable.title || '易混对比')}</div>
-        <div class="kd-card" style="padding:10px 12px;">
-          <div class="table-wrap" style="margin:0;">
-            <table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
-          </div>
+        <div class="module-banner" style="margin-top:14px;">
+          <span class="m-tag">横向对照</span>
+          <span class="m-title">${escapeHtml(ch.compareTable.title || '高频易混考点一眼区分总表')}</span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
         </div>
       `;
     }
 
-    container.innerHTML = segHtml + fcHtml + cmpHtml;
+    container.innerHTML = goalHtml + segHtml + fcToolbarHtml + fcHtml + cmpHtml;
+
+    const expFc = container.querySelector('#btnExpandAllFc');
+    const colFc = container.querySelector('#btnCollapseAllFc');
+    if (expFc) expFc.onclick = () => container.querySelectorAll('details.fc-details').forEach((d) => { d.open = true; });
+    if (colFc) colFc.onclick = () => container.querySelectorAll('details.fc-details').forEach((d) => { d.open = false; });
   }
 
   container.querySelectorAll('[data-study-tab]').forEach((btn) => {
@@ -862,15 +1059,115 @@ function renderStudyView() {
   });
 }
 
-// ---------- Wrong Book View (Cross-chapter + Redo + Notes) ----------
+// ---------- Wrong Book View (Restored Original Styling + List/Single Redo Modes) ----------
+function buildWrongCardHtml(entry, isSingleMode) {
+  const { key, chapterTitle, kind, q, rec } = entry;
+  const redo = app.wrongRedo[key] || { active: isSingleMode, chosen: [], graded: null };
+  const ansSet = new Set((q.answer || '').split(''));
+  const lastChosen = (rec.chosen || []).join('') || '未选';
+  const isInteractive = isSingleMode || redo.active;
+
+  const optsHtml = (q.options || []).map((optStr, i) => {
+    const { key: oKey, text } = parseOptionParts(optStr, i);
+    let cls = 'q-opt';
+    if (isInteractive) {
+      if (redo.graded) {
+        if (ansSet.has(oKey)) cls += ' correct-ans';
+        else if (redo.chosen.includes(oKey)) cls += ' wrong-ans';
+      } else if (redo.chosen.includes(oKey)) {
+        cls += ' selected';
+      }
+    }
+    // Note: in static list view we keep options clean (no instant green spoiler), and tapping ANY option starts redo immediately!
+    return `
+      <div class="${cls}" data-redo-opt="${escapeHtml(key)}" data-okey="${oKey}">
+        <span class="q-opt-key">${oKey}</span>
+        <span class="q-opt-text">${escapeHtml(text)}</span>
+      </div>
+    `;
+  }).join('');
+
+  let redoResHtml = '';
+  if (redo.graded) {
+    const msg = redo.graded.status === 'ok'
+      ? '✓ 重做全对！可以标记为「已攻克」'
+      : redo.graded.status === 'part'
+        ? `◐ 少选得分（+${redo.graded.score}/${redo.graded.max} 分，正确答案 ${q.answer}）`
+        : `✕ 还是错了（正确答案 ${q.answer}）`;
+    redoResHtml = `<div class="q-result-row ${redo.graded.status}"><span>${msg}</span></div>`;
+  }
+
+  const explainOpen = redo.graded ? true : (!isSingleMode && !redo.active && app.wrongExpandAll);
+  const showNoteInput = Boolean((rec.note && rec.note.trim()) || app.wrongNoteOpen[key]);
+
+  const noteSectionHtml = showNoteInput
+    ? `<div class="note-box">
+         <textarea class="note-input" rows="2" placeholder="写下错因或复盘要点（自动保存）..." data-note-key="${escapeHtml(key)}">${escapeHtml(rec.note || '')}</textarea>
+       </div>`
+    : `<div class="note-box">
+         <button class="note-toggle-btn" data-open-note="${escapeHtml(key)}">+ 记复盘笔记</button>
+       </div>`;
+
+  const listActionsHtml = !isSingleMode ? `
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      ${redo.active
+        ? `<button class="btn btn-sm btn-primary" data-redo-check="${escapeHtml(key)}">核对重做</button>
+           <button class="btn btn-sm" data-redo-cancel="${escapeHtml(key)}">重置</button>`
+        : `<button class="btn btn-sm btn-soft" data-redo-start="${escapeHtml(key)}">再做一遍</button>`
+      }
+      ${app.wrongStatus === 'active'
+        ? `<button class="btn btn-sm btn-green" data-mark-solved="${escapeHtml(key)}">✓ 已攻克</button>`
+        : `<button class="btn btn-sm" data-mark-unsolved="${escapeHtml(key)}">移回待攻克</button>`
+      }
+    </div>
+  ` : '';
+
+  return `
+    <article class="q-card ${kind === 'past' ? 'wrong-past' : 'wrong-practice'}">
+      <div class="q-head">
+        <span class="pill ${kind === 'past' ? 'pill-past-tag' : 'pill-practice-tag'}">${kind === 'past' ? '真题错题' : '练习错题'} · ${escapeHtml(q.label || '')}</span>
+        <span class="pill ${q.type === 'multi' ? 'pill-multi' : 'pill-single'}">${q.type === 'multi' ? '多选' : '单选'}</span>
+        <span class="pill pill-wrong">错 ${rec.wrongCount || 1} 次</span>
+        <span class="wrong-last-ans">上次选：${escapeHtml(lastChosen)}</span>
+      </div>
+      <div style="margin:-4px 0 10px;font-size:12.5px;color:var(--muted);">
+        ${escapeHtml(chapterTitle)}${q.meta ? ` · ${escapeHtml(q.meta)}` : ''}
+      </div>
+      <div class="q-stem">${escapeHtml(q.stem)}</div>
+      <div class="q-options">${optsHtml}</div>
+      ${redoResHtml}
+      <details class="q-explain" ${explainOpen ? 'open' : ''}>
+        <summary>查看参考答案与解析</summary>
+        <div class="q-explain-body">
+          <strong>参考答案：${escapeHtml(q.answer || '待补充')}</strong><br/>
+          ${renderExplain(q.explain)}
+        </div>
+      </details>
+      ${noteSectionHtml}
+      ${listActionsHtml}
+    </article>
+  `;
+}
+
 function renderWrongView() {
   const container = document.getElementById('view-wrong');
+  const bottomBar = document.getElementById('quizBottomBar');
+  const pageContent = document.getElementById('pageContent');
   const allWrong = getWrongEntries();
   const byStatus = allWrong.filter((e) => (app.wrongStatus === 'solved' ? e.rec.solved : !e.rec.solved));
 
-  // Chapter filter chips
+  // Chapter/Day filter chips sorted by Day order
   const chapterMap = new Map();
-  byStatus.forEach((e) => chapterMap.set(e.chapterId, e.chapterTitle));
+  const visibleChapters = getVisibleChapters();
+  visibleChapters.forEach((ch) => {
+    if (byStatus.some((e) => e.chapterId === ch.id)) {
+      chapterMap.set(ch.id, getChapterDisplay(ch).fullLabel);
+    }
+  });
+  byStatus.forEach((e) => {
+    if (!chapterMap.has(e.chapterId)) chapterMap.set(e.chapterId, e.chapterTitle);
+  });
+
   if (app.wrongChapter !== 'all' && !chapterMap.has(app.wrongChapter)) {
     app.wrongChapter = 'all';
   }
@@ -888,93 +1185,146 @@ function renderWrongView() {
   const shown = app.wrongChapter === 'all' ? byStatus : byStatus.filter((e) => e.chapterId === app.wrongChapter);
 
   if (!shown.length) {
+    bottomBar.classList.add('hidden');
+    pageContent.classList.add('no-quiz-bar');
     container.innerHTML = `
       ${chipsHtml}
       <div class="empty-state">
         <div class="empty-icon">${app.wrongStatus === 'solved' ? '🗂️' : '🎉'}</div>
         <div class="empty-title">${app.wrongStatus === 'solved' ? '还没有已攻克的错题' : '当前没有待攻克的错题'}</div>
-        <p class="empty-sub">${app.wrongStatus === 'solved' ? '在错题本里复盘掌握后，可标记为已攻克' : '刷题核对后，答错或漏选的题会自动汇总到这里'}</p>
+        <p class="empty-sub">${app.wrongStatus === 'solved' ? '在错题本里复盘掌握后，点「已攻克」就会汇总到这里' : '每天刷题核对后，答错或漏选的题都会自动汇总到这里，永久保留'}</p>
       </div>
     `;
+    container.querySelectorAll('[data-wch]').forEach((chip) => {
+      chip.onclick = () => { app.wrongChapter = chip.dataset.wch; app.wrongIndex = 0; renderWrongView(); };
+    });
     return;
   }
 
-  const cardsHtml = shown.map((entry) => {
-    const { key, chapterTitle, kind, q, rec } = entry;
-    const redo = app.wrongRedo[key] || { active: false, chosen: [], graded: null };
-    const ansSet = new Set((q.answer || '').split(''));
-    const lastChosen = (rec.chosen || []).join('') || '未选';
+  if (app.wrongIndex >= shown.length) app.wrongIndex = Math.max(0, shown.length - 1);
+  const isSingleMode = app.meta.wrongMode === 'single';
 
-    const optsHtml = (q.options || []).map((optStr, i) => {
-      const { key: oKey, text } = parseOptionParts(optStr, i);
-      let cls = 'q-opt';
-      if (redo.active) {
-        if (redo.graded) {
-          if (ansSet.has(oKey)) cls += ' correct-ans';
-          else if (redo.chosen.includes(oKey)) cls += ' wrong-ans';
-        } else if (redo.chosen.includes(oKey)) {
-          cls += ' selected';
-        }
-      } else {
-        // Static review view: highlight correct answer subtly when not redoing
-        if (ansSet.has(oKey)) cls += ' correct-ans';
-      }
-      return `
-        <div class="${cls}" ${redo.active ? `data-redo-opt="${escapeHtml(key)}" data-okey="${oKey}"` : 'style="cursor:default;"'}>
-          <span class="q-opt-key">${oKey}</span>
-          <span class="q-opt-text">${escapeHtml(text)}</span>
-        </div>
+  if (isSingleMode) {
+    const entry = shown[app.wrongIndex];
+    const redo = app.wrongRedo[entry.key] || { active: true, chosen: [], graded: null };
+    const pct = Math.round(((app.wrongIndex + 1) / shown.length) * 100);
+    const progressHtml = `
+      <div class="quiz-progress-row">
+        <span class="progress-text">${app.wrongIndex + 1} / ${shown.length}</span>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <button class="sheet-trigger-btn" id="btnWrongGrid">错题卡</button>
+      </div>
+    `;
+    container.innerHTML = chipsHtml + progressHtml + buildWrongCardHtml(entry, true);
+
+    if (app.activeTab === 'wrong') {
+      bottomBar.classList.remove('hidden');
+      pageContent.classList.remove('no-quiz-bar');
+      const middleBtnHtml = redo.graded && redo.graded.status === 'ok' && app.wrongStatus === 'active'
+        ? `<button class="btn btn-green btn-flex" id="btnWrongBarSolve">✓ 标记已攻克</button>`
+        : `<button class="btn btn-primary btn-flex" id="btnWrongBarCheck">核对重做</button>`;
+      bottomBar.innerHTML = `
+        <button class="btn" id="btnWrongPrev" ${app.wrongIndex === 0 ? 'disabled' : ''}>上一题</button>
+        ${middleBtnHtml}
+        <button class="btn" id="btnWrongNext" ${app.wrongIndex >= shown.length - 1 ? 'disabled' : ''}>下一题</button>
       `;
-    }).join('');
-
-    let redoResHtml = '';
-    if (redo.active && redo.graded) {
-      const msg = redo.graded.status === 'ok'
-        ? '✓ 重做全对！可以点下方标记已攻克'
-        : `✕ 还是错了（正确答案 ${q.answer}）`;
-      redoResHtml = `<div class="q-result-row ${redo.graded.status}"><span>${msg}</span></div>`;
+      bottomBar.querySelector('#btnWrongPrev').onclick = () => {
+        if (app.wrongIndex > 0) { app.wrongIndex--; renderWrongView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      };
+      bottomBar.querySelector('#btnWrongNext').onclick = () => {
+        if (app.wrongIndex < shown.length - 1) { app.wrongIndex++; renderWrongView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      };
+      const chkBtn = bottomBar.querySelector('#btnWrongBarCheck');
+      if (chkBtn) chkBtn.onclick = () => checkWrongRedo(entry);
+      const slvBtn = bottomBar.querySelector('#btnWrongBarSolve');
+      if (slvBtn) slvBtn.onclick = () => setWrongSolved(entry.key, true);
     }
 
-    return `
-      <article class="q-card">
-        <div class="q-head">
-          <span class="pill pill-wrong">错 ${rec.wrongCount || 1} 次</span>
-          <span class="pill ${q.type === 'multi' ? 'pill-multi' : 'pill-single'}">${q.type === 'multi' ? '多选' : '单选'}</span>
-          <span class="pill pill-meta">${escapeHtml(chapterTitle)}</span>
-          <span class="pill pill-meta">${kind === 'past' ? '真题' : '练习'} · 上次选 ${escapeHtml(lastChosen)}</span>
+    const gridBtn = container.querySelector('#btnWrongGrid');
+    if (gridBtn) gridBtn.onclick = () => openWrongGridSheet(shown);
+  } else {
+    bottomBar.classList.add('hidden');
+    pageContent.classList.add('no-quiz-bar');
+    const toolbarHtml = `
+      <div class="view-toolbar">
+        <span class="toolbar-stat">📌 共 ${shown.length} 题（点选项直接重做）</span>
+        <div class="toolbar-btns">
+          <button class="btn btn-xs" id="btnWrongExpAll">展开全部解析</button>
+          <button class="btn btn-xs" id="btnWrongColAll">收起解析</button>
         </div>
-        <div class="q-stem">${escapeHtml(q.stem)}</div>
-        <div class="q-options">${optsHtml}</div>
-        ${redoResHtml}
-        <details class="q-explain" ${redo.active && !redo.graded ? '' : 'open'}>
-          <summary>答案与解析</summary>
-          <div class="q-explain-body">
-            <strong>参考答案：${escapeHtml(q.answer)}</strong><br/>
-            ${renderExplain(q.explain)}
-          </div>
-        </details>
-        <div class="note-box">
-          <textarea class="note-input" rows="2" placeholder="写下你的错因或复盘要点..." data-note-key="${escapeHtml(key)}">${escapeHtml(rec.note || '')}</textarea>
-        </div>
-        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-          ${redo.active
-            ? `<button class="btn btn-sm btn-primary" data-redo-check="${escapeHtml(key)}">核对重做</button>
-               <button class="btn btn-sm" data-redo-cancel="${escapeHtml(key)}">退出重做</button>`
-            : `<button class="btn btn-sm btn-soft" data-redo-start="${escapeHtml(key)}">再做一遍</button>`
-          }
-          ${app.wrongStatus === 'active'
-            ? `<button class="btn btn-sm btn-green" data-mark-solved="${escapeHtml(key)}">✓ 已攻克</button>`
-            : `<button class="btn btn-sm" data-mark-unsolved="${escapeHtml(key)}">移回待攻克</button>`
-          }
-        </div>
-      </article>
+      </div>
     `;
+    const cardsHtml = shown.map((entry) => buildWrongCardHtml(entry, false)).join('');
+    container.innerHTML = chipsHtml + toolbarHtml + cardsHtml;
+
+    container.querySelector('#btnWrongExpAll').onclick = () => {
+      app.wrongExpandAll = true;
+      container.querySelectorAll('details.q-explain').forEach((d) => { d.open = true; });
+    };
+    container.querySelector('#btnWrongColAll').onclick = () => {
+      app.wrongExpandAll = false;
+      container.querySelectorAll('details.q-explain').forEach((d) => { d.open = false; });
+    };
+  }
+
+  bindWrongEvents(container, shown);
+}
+
+async function checkWrongRedo(entry) {
+  const redo = app.wrongRedo[entry.key];
+  if (!redo || !redo.chosen.length) {
+    showToast('请先选择答案');
+    return;
+  }
+  const res = scoreQuestion(entry.q, redo.chosen);
+  redo.graded = res;
+  if (res.status !== 'ok') {
+    app.progress.questions[entry.key] = {
+      ...entry.rec,
+      wrongCount: (entry.rec.wrongCount || 1) + 1,
+      updatedAt: Date.now()
+    };
+    await saveProgress(app.progress);
+  }
+  renderWrongView();
+}
+
+async function setWrongSolved(key, solved) {
+  if (!app.progress.questions[key]) return;
+  app.progress.questions[key] = { ...app.progress.questions[key], solved, updatedAt: Date.now() };
+  delete app.wrongRedo[key];
+  await saveProgress(app.progress);
+  updateWrongBadge();
+  renderTopbar();
+  renderWrongView();
+  showToast(solved ? '已移入“已攻克”' : '已移回待攻克');
+}
+
+function openWrongGridSheet(shown) {
+  const buttons = shown.map((entry, i) => {
+    const redo = app.wrongRedo[entry.key];
+    let cls = 'grid-num';
+    if (i === app.wrongIndex) cls += ' current';
+    if (redo && redo.graded) cls += ' ' + redo.graded.status;
+    else if (redo && redo.chosen && redo.chosen.length) cls += ' answered';
+    return `<button class="${cls}" data-wjump="${i}">${i + 1}</button>`;
   }).join('');
 
-  container.innerHTML = chipsHtml + cardsHtml;
+  openSheet('错题卡', `<div class="answer-grid">${buttons}</div>`, (body) => {
+    body.querySelectorAll('[data-wjump]').forEach((b) => {
+      b.onclick = () => {
+        app.wrongIndex = Number(b.dataset.wjump);
+        closeSheet();
+        renderWrongView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    });
+  });
+}
 
+function bindWrongEvents(container, shown) {
   container.querySelectorAll('[data-wch]').forEach((chip) => {
-    chip.onclick = () => { app.wrongChapter = chip.dataset.wch; renderWrongView(); };
+    chip.onclick = () => { app.wrongChapter = chip.dataset.wch; app.wrongIndex = 0; renderWrongView(); };
   });
 
   container.querySelectorAll('[data-redo-start]').forEach((btn) => {
@@ -991,6 +1341,7 @@ function renderWrongView() {
     };
   });
 
+  // Tapping any option directly activates redo selection on that wrong card
   container.querySelectorAll('[data-redo-opt]').forEach((el) => {
     el.onclick = () => {
       const key = el.dataset.redoOpt;
@@ -998,6 +1349,7 @@ function renderWrongView() {
       const entry = shown.find((e) => e.key === key);
       if (!entry) return;
       const redo = app.wrongRedo[key] || { active: true, chosen: [], graded: null };
+      redo.active = true;
       redo.graded = null;
       if (entry.q.type === 'multi') {
         if (redo.chosen.includes(oKey)) redo.chosen = redo.chosen.filter((k) => k !== oKey);
@@ -1012,54 +1364,24 @@ function renderWrongView() {
   });
 
   container.querySelectorAll('[data-redo-check]').forEach((btn) => {
-    btn.onclick = async () => {
-      const key = btn.dataset.redoCheck;
-      const entry = shown.find((e) => e.key === key);
-      const redo = app.wrongRedo[key];
-      if (!entry || !redo || !redo.chosen.length) {
-        showToast('请先选择答案');
-        return;
-      }
-      const res = scoreQuestion(entry.q, redo.chosen);
-      redo.graded = res;
-      if (res.status !== 'ok') {
-        app.progress.questions[key] = {
-          ...entry.rec,
-          wrongCount: (entry.rec.wrongCount || 1) + 1,
-          updatedAt: Date.now()
-        };
-        await saveProgress(app.progress);
-      }
-      renderWrongView();
+    btn.onclick = () => {
+      const entry = shown.find((e) => e.key === btn.dataset.redoCheck);
+      if (entry) checkWrongRedo(entry);
     };
   });
 
   container.querySelectorAll('[data-mark-solved]').forEach((btn) => {
-    btn.onclick = async () => {
-      const key = btn.dataset.markSolved;
-      if (app.progress.questions[key]) {
-        app.progress.questions[key] = { ...app.progress.questions[key], solved: true, updatedAt: Date.now() };
-        delete app.wrongRedo[key];
-        await saveProgress(app.progress);
-        updateWrongBadge();
-        renderTopbar();
-        renderWrongView();
-        showToast('已移入“已攻克”');
-      }
-    };
+    btn.onclick = () => setWrongSolved(btn.dataset.markSolved, true);
   });
 
   container.querySelectorAll('[data-mark-unsolved]').forEach((btn) => {
-    btn.onclick = async () => {
-      const key = btn.dataset.markUnsolved;
-      if (app.progress.questions[key]) {
-        app.progress.questions[key] = { ...app.progress.questions[key], solved: false, updatedAt: Date.now() };
-        await saveProgress(app.progress);
-        updateWrongBadge();
-        renderTopbar();
-        renderWrongView();
-        showToast('已移回待攻克');
-      }
+    btn.onclick = () => setWrongSolved(btn.dataset.markUnsolved, false);
+  });
+
+  container.querySelectorAll('[data-open-note]').forEach((btn) => {
+    btn.onclick = () => {
+      app.wrongNoteOpen[btn.dataset.openNote] = true;
+      renderWrongView();
     };
   });
 
@@ -1071,32 +1393,119 @@ function renderWrongView() {
   });
 }
 
+// ---------- Gemini Quick Clipboard Import ----------
+function readClipboardWithTimeout(ms = 600) {
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    return Promise.resolve('');
+  }
+  return Promise.race([
+    navigator.clipboard.readText().catch(() => ''),
+    new Promise((resolve) => setTimeout(() => resolve(''), ms))
+  ]);
+}
+
+function handleQuickClipboardImport() {
+  // Always open the sheet synchronously so it never blocks or hangs on iOS permission prompts
+  const fillFromText = openPasteImportSheet('');
+  readClipboardWithTimeout(600).then((clipText) => {
+    if (clipText && clipText.trim().length > 12) {
+      fillFromText(clipText);
+    }
+  });
+}
+
+function openGeminiPromptPreviewSheet() {
+  openSheet('Gemini 定时任务追加指令', `
+    <p class="helper-note" style="margin-top:0;margin-bottom:10px;">
+      把下面这段话一次性粘贴到她 Gemini App 定时任务指令的<strong>最末尾</strong>即可。之后每天推送都会自动附带一段可一键复制的题库代码块。
+    </p>
+    <div class="prompt-preview-box">${escapeHtml(GEMINI_DAILY_PROMPT)}</div>
+    <button class="btn btn-primary btn-block" id="btnCopyPromptFromSheet">📋 一键复制这段指令</button>
+  `, (body) => {
+    body.querySelector('#btnCopyPromptFromSheet').onclick = async () => {
+      const ok = await copyText(GEMINI_DAILY_PROMPT);
+      showToast(ok ? '已复制，贴到 Gemini 定时任务末尾即可' : '复制失败，请手动全选复制');
+    };
+  });
+}
+
 // ---------- Library & Sync View ----------
+function buildLibraryChapterRowHtml(ch) {
+  const disp = getChapterDisplay(ch);
+  const stats = getChapterStats(ch);
+  const isCurrent = ch.id === app.meta.activeChapterId;
+  const subParts = [`${stats.totalQ} 题`];
+  if (stats.gradedQ > 0) subParts.push(`已做 ${stats.gradedQ}/${stats.totalQ}`);
+  if (stats.wrongQ > 0) subParts.push(`待攻克错题 ${stats.wrongQ}`);
+  if (stats.totalKd > 0) subParts.push(`${stats.totalKd} 考点`);
+  const chExtra = ch.chapter && ch.chapter !== ch.title ? `${ch.chapter} · ` : '';
+
+  return `
+    <div class="chapter-item">
+      <div class="chapter-item-info" data-jump-ch="${escapeHtml(ch.id)}" style="cursor:pointer;">
+        <div class="chapter-title-row">
+          ${disp.dayBadge ? `<span class="day-badge">${escapeHtml(disp.dayBadge)}</span>` : ''}
+          <div class="chapter-item-title">${isCurrent ? '● ' : ''}${escapeHtml(disp.displayTitle)}</div>
+        </div>
+        <div class="chapter-item-meta">${escapeHtml(chExtra)}${subParts.join(' · ')}</div>
+      </div>
+      <div class="chapter-item-actions">
+        <button class="btn btn-sm" data-export-ch="${escapeHtml(ch.id)}">导出</button>
+        ${!ch.builtIn ? `<button class="btn btn-sm btn-danger-soft" data-del-ch="${escapeHtml(ch.id)}">删除</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
 function renderLibraryView() {
   const container = document.getElementById('view-library');
   const cfg = app.meta.syncConfig;
   const chapters = getVisibleChapters();
+  const dailyList = chapters.filter((c) => typeof c.day === 'number' && c.day > 0);
+  const otherList = chapters.filter((c) => !(typeof c.day === 'number' && c.day > 0));
 
-  const chapterItemsHtml = chapters.map((ch) => {
-    const qCnt = (ch.practice?.length || 0) + (ch.past?.length || 0);
-    const kCnt = ch.kaodian?.length || 0;
-    const isCurrent = ch.id === app.meta.activeChapterId;
-    return `
-      <div class="chapter-item">
-        <div class="chapter-item-info">
-          <div class="chapter-item-title">${isCurrent ? '● ' : ''}${escapeHtml(ch.title)}</div>
-          <div class="chapter-item-meta">${qCnt} 道题${kCnt ? ` · ${kCnt} 个考点` : ''}</div>
-        </div>
-        <div class="chapter-item-actions">
-          <button class="btn btn-sm" data-export-ch="${escapeHtml(ch.id)}">导出</button>
-          ${!ch.builtIn ? `<button class="btn btn-sm btn-danger-soft" data-del-ch="${escapeHtml(ch.id)}">删除</button>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
+  let chapterListHtml = '';
+  if (dailyList.length) {
+    chapterListHtml += `<div class="picker-group-label">每日学习任务（按 Day 排序 · 历史记录永久保留）</div>`;
+    chapterListHtml += dailyList.map(buildLibraryChapterRowHtml).join('');
+  }
+  if (otherList.length) {
+    if (dailyList.length) chapterListHtml += `<div class="picker-group-label" style="margin-top:14px;">章节题库</div>`;
+    chapterListHtml += otherList.map(buildLibraryChapterRowHtml).join('');
+  }
 
   container.innerHTML = `
-    <!-- Card 1: Cloud Sync -->
+    <!-- Card 1: Gemini Daily Task Integration -->
+    <div class="lib-card">
+      <div class="lib-card-head">
+        <h2 class="lib-card-title">Gemini 每日任务导入</h2>
+      </div>
+      <button class="btn btn-primary btn-block" id="btnQuickClipImport" style="margin-bottom:10px;">
+        ⚡ 一键粘贴 Gemini 今日任务
+      </button>
+      <div class="action-list">
+        <button class="action-row-btn" id="btnCopyPrompt">
+          <span class="action-row-left"><span>📋</span><span>复制 Gemini 定时任务追加指令</span></span>
+          <span class="action-row-arrow">复制</span>
+        </button>
+        <button class="action-row-btn" id="btnPickChapterFile">
+          <span class="action-row-left"><span>📂</span><span>从手机文件导入 (.json / .html)</span></span>
+          <span class="action-row-arrow">▸</span>
+        </button>
+        <button class="action-row-btn" id="btnOpenAddQuestion">
+          <span class="action-row-left"><span>✏️</span><span>手动添加一道新题</span></span>
+          <span class="action-row-arrow">▸</span>
+        </button>
+      </div>
+      <p class="helper-note">
+        用法：把「追加指令」一次性贴到 Gemini 定时任务末尾，以后每天收到推送点复制，回来点上方「一键粘贴」即可按 Day 归档刷题；未加指令时直接复制普通试题文本也能自动识别。
+      </p>
+      <div style="margin-top:6px;">
+        <button class="link-btn" id="btnPreviewPrompt">查看完整追加指令内容 ▸</button>
+      </div>
+    </div>
+
+    <!-- Card 2: Cloud Sync -->
     <div class="lib-card">
       <div class="lib-card-head">
         <h2 class="lib-card-title">云端同步</h2>
@@ -1111,15 +1520,15 @@ function renderLibraryView() {
           ${app.syncing ? '正在同步...' : '☁️ 同步'}
         </button>
         <p class="helper-note">
-          上次同步：${escapeHtml(formatSyncTime(app.meta.lastSyncedAt))}。平时做题会自动存在手机里，断网也能刷；点“同步”可把错题、笔记和新题库双向备份到云端。
+          上次同步：${escapeHtml(formatSyncTime(app.meta.lastSyncedAt))}。每天做过的题目、错题和笔记都会永久存在手机本地，点「同步」可双向备份到云端。
         </p>
       ` : `
         <div class="bind-row">
-          <input type="text" class="text-input" id="quickBindInput" placeholder="粘贴对方发给你的绑定口令..." />
+          <input type="text" class="text-input" id="quickBindInput" placeholder="粘贴绑定口令..." />
           <button class="btn btn-primary" id="btnQuickBind">绑定</button>
         </div>
         <p class="helper-note">
-          粘贴一次绑定口令就能开启云端同步，之后点“同步”即可备份错题、复盘笔记和你自己导入的新章节。
+          粘贴一次绑定口令即可开启云端同步，之后点「同步」就能备份每天的题库、错题和复盘笔记。
         </p>
       `}
 
@@ -1130,40 +1539,12 @@ function renderLibraryView() {
       </div>
     </div>
 
-    <!-- Card 2: Add New Chapters / Questions -->
+    <!-- Card 3: Saved Daily Tasks & Chapters -->
     <div class="lib-card">
       <div class="lib-card-head">
-        <h2 class="lib-card-title">添加新题库</h2>
+        <h2 class="lib-card-title">已保存任务与章节 (${chapters.length})</h2>
       </div>
-      <div class="action-list">
-        <button class="action-row-btn" id="btnCopyPrompt">
-          <span class="action-row-left"><span>📋</span><span>复制 AI 制题提示词</span></span>
-          <span class="action-row-arrow">复制</span>
-        </button>
-        <button class="action-row-btn" id="btnOpenPasteImport">
-          <span class="action-row-left"><span>✨</span><span>粘贴 AI 回复导入新章节</span></span>
-          <span class="action-row-arrow">▸</span>
-        </button>
-        <button class="action-row-btn" id="btnPickChapterFile">
-          <span class="action-row-left"><span>📂</span><span>从手机文件导入 (.json / .html)</span></span>
-          <span class="action-row-arrow">▸</span>
-        </button>
-        <button class="action-row-btn" id="btnOpenAddQuestion">
-          <span class="action-row-left"><span>✏️</span><span>手动添加一道新题</span></span>
-          <span class="action-row-arrow">▸</span>
-        </button>
-      </div>
-      <p class="helper-note">
-        用法：先点“复制 AI 制题提示词”，把教材或试卷连同提示词发给任意 AI（豆包、DeepSeek、Kimi 等），再把 AI 回复的内容粘贴进来就能直接刷题，最后点上方“同步”备份。
-      </p>
-    </div>
-
-    <!-- Card 3: Chapter List -->
-    <div class="lib-card">
-      <div class="lib-card-head">
-        <h2 class="lib-card-title">已有章节 (${chapters.length})</h2>
-      </div>
-      <div>${chapterItemsHtml}</div>
+      <div>${chapterListHtml || '<p class="helper-note">暂无章节</p>'}</div>
     </div>
 
     <!-- Card 4: Local File Backup -->
@@ -1175,9 +1556,19 @@ function renderLibraryView() {
         <button class="btn btn-sm btn-flex" id="btnExportBackup">导出备份文件</button>
         <button class="btn btn-sm btn-flex" id="btnImportBackup">恢复备份</button>
       </div>
-      <p class="helper-note">不联网时也可把所有章节和错题保存成一个文件存到手机「文件」App。</p>
+      <p class="helper-note">不联网时也可把所有天数题库和错题保存成一个文件存到手机「文件」App。</p>
     </div>
   `;
+
+  // Bind Import actions
+  container.querySelector('#btnQuickClipImport').onclick = handleQuickClipboardImport;
+  container.querySelector('#btnCopyPrompt').onclick = async () => {
+    const ok = await copyText(GEMINI_DAILY_PROMPT);
+    showToast(ok ? '已复制指令，贴到 Gemini 定时任务末尾即可' : '复制失败，请点下方查看手动复制');
+  };
+  container.querySelector('#btnPreviewPrompt').onclick = openGeminiPromptPreviewSheet;
+  container.querySelector('#btnPickChapterFile').onclick = () => document.getElementById('chapterFileInput').click();
+  container.querySelector('#btnOpenAddQuestion').onclick = openAddQuestionSheet;
 
   // Bind Sync actions
   const syncBtn = container.querySelector('#btnSyncNow');
@@ -1199,25 +1590,26 @@ function renderLibraryView() {
       }
     };
   }
-
   container.querySelector('#btnOpenSyncConfig').onclick = openSyncConfigSheet;
 
-  // Bind Import actions
-  container.querySelector('#btnCopyPrompt').onclick = async () => {
-    const ok = await copyText(AI_CHAPTER_PROMPT);
-    showToast(ok ? '已复制提示词，发给 AI 即可' : '复制失败，请手动长按复制');
-  };
-
-  container.querySelector('#btnOpenPasteImport').onclick = openPasteImportSheet;
-  container.querySelector('#btnPickChapterFile').onclick = () => document.getElementById('chapterFileInput').click();
-  container.querySelector('#btnOpenAddQuestion').onclick = openAddQuestionSheet;
+  // Jump to chapter on tap
+  container.querySelectorAll('[data-jump-ch]').forEach((el) => {
+    el.onclick = async () => {
+      app.meta.activeChapterId = el.dataset.jumpCh;
+      app.quizIndex = 0;
+      await saveMeta(app.meta);
+      app.activeTab = 'quiz';
+      render();
+    };
+  });
 
   // Bind Chapter export/delete
   container.querySelectorAll('[data-export-ch]').forEach((btn) => {
     btn.onclick = () => {
       const ch = app.chapters[btn.dataset.exportCh];
       if (!ch) return;
-      downloadJson(ch, `${ch.title || ch.id}.json`);
+      const disp = getChapterDisplay(ch);
+      downloadJson(ch, `${disp.fullLabel || ch.id}.json`);
     };
   });
 
@@ -1225,11 +1617,11 @@ function renderLibraryView() {
     btn.onclick = async () => {
       const id = btn.dataset.delCh;
       const ch = app.chapters[id];
-      if (!ch || !confirm(`确定删除「${ch.title}」吗？`)) return;
+      if (!ch || !confirm(`确定删除「${getChapterDisplay(ch).fullLabel}」吗？`)) return;
       app.chapters[id] = { ...ch, deleted: true, updatedAt: Date.now() };
       await saveChapters(app.chapters);
       render();
-      showToast('已删除章节');
+      showToast('已删除');
     };
   });
 
@@ -1280,7 +1672,7 @@ async function handleSyncNow() {
     updateWrongBadge();
     const chCount = getVisibleChapters().length;
     const wCount = getWrongEntries().filter((e) => !e.rec.solved).length;
-    showToast(`同步完成 · ${chCount} 个章节，${wCount} 道待攻克错题`);
+    showToast(`同步完成 · ${chCount} 个任务/章节，${wCount} 道待攻克错题`);
   } catch (err) {
     showToast(err.message || '同步失败，请稍后重试');
   } finally {
@@ -1289,24 +1681,60 @@ async function handleSyncNow() {
   }
 }
 
-// ---------- Sheets: Chapter Picker, Paste Import, Add Question, Sync Config ----------
+// ---------- Sheets: Day/Chapter Picker, Paste Import, Add Question, Sync Config ----------
+function buildPickerItemHtml(ch) {
+  const disp = getChapterDisplay(ch);
+  const stats = getChapterStats(ch);
+  const active = ch.id === app.meta.activeChapterId;
+  const doneAll = stats.totalQ > 0 && stats.gradedQ >= stats.totalQ;
+  const chSub = ch.chapter && ch.chapter !== ch.title ? ch.chapter : (ch.date || '');
+  const progressText = stats.totalQ > 0
+    ? (doneAll ? `✓ 已刷 ${stats.gradedQ}/${stats.totalQ}` : (stats.gradedQ > 0 ? `已做 ${stats.gradedQ}/${stats.totalQ}` : `${stats.totalQ} 题`))
+    : `${stats.totalKd} 考点`;
+
+  return `
+    <button class="picker-item ${active ? 'active' : ''}" data-pick-ch="${escapeHtml(ch.id)}">
+      <div class="picker-item-left">
+        <div class="picker-item-top">
+          ${disp.dayBadge ? `<span class="day-badge">${escapeHtml(disp.dayBadge)}</span>` : ''}
+          <span class="picker-item-title">${escapeHtml(disp.displayTitle)}</span>
+        </div>
+        <div class="picker-item-sub">
+          ${chSub ? `${escapeHtml(chSub)} · ` : ''}${stats.totalKd ? `${stats.totalKd} 考点` : ''}${stats.totalKd && stats.wrongQ ? ' · ' : ''}${stats.wrongQ ? `待攻克错题 ${stats.wrongQ}` : (!stats.totalKd ? '点击切换查看' : '')}
+        </div>
+      </div>
+      <div class="picker-item-right">
+        <span class="${doneAll ? 'done-tag' : ''}">${progressText}</span>
+      </div>
+    </button>
+  `;
+}
+
 function openChapterPickerSheet() {
   const chapters = getVisibleChapters();
-  const listHtml = chapters.map((ch) => {
-    const active = ch.id === app.meta.activeChapterId;
-    const qCnt = (ch.practice?.length || 0) + (ch.past?.length || 0);
-    return `
-      <button class="action-row-btn" style="margin-bottom:8px;${active ? 'border-color:var(--primary);background:var(--primary-soft);' : ''}" data-pick-ch="${escapeHtml(ch.id)}">
-        <span class="action-row-left">
-          <span>${active ? '✓' : '○'}</span>
-          <span>${escapeHtml(ch.title)}</span>
-        </span>
-        <span class="action-row-arrow">${qCnt} 题</span>
-      </button>
-    `;
-  }).join('');
+  const dailyList = chapters.filter((c) => typeof c.day === 'number' && c.day > 0);
+  const otherList = chapters.filter((c) => !(typeof c.day === 'number' && c.day > 0));
 
-  openSheet('切换章节', listHtml || '<p>暂无章节</p>', (body) => {
+  let bodyHtml = `
+    <button class="btn btn-soft btn-sm btn-block" id="sheetQuickImportBtn" style="margin-bottom:12px;">
+      ⚡ 一键粘贴导入 Gemini 今日任务
+    </button>
+  `;
+
+  if (dailyList.length) {
+    bodyHtml += `<div class="picker-group-label">每日任务（按 Day 排布）</div>`;
+    bodyHtml += dailyList.map(buildPickerItemHtml).join('');
+  }
+  if (otherList.length) {
+    bodyHtml += `<div class="picker-group-label">${dailyList.length ? '章节题库' : '已有章节'}</div>`;
+    bodyHtml += otherList.map(buildPickerItemHtml).join('');
+  }
+
+  openSheet('切换每日任务 / 章节', bodyHtml, (body) => {
+    body.querySelector('#sheetQuickImportBtn').onclick = () => {
+      closeSheet();
+      handleQuickClipboardImport();
+    };
     body.querySelectorAll('[data-pick-ch]').forEach((btn) => {
       btn.onclick = async () => {
         app.meta.activeChapterId = btn.dataset.pickCh;
@@ -1319,22 +1747,59 @@ function openChapterPickerSheet() {
   });
 }
 
-function openPasteImportSheet() {
-  openSheet('粘贴导入新章节', `
+function openPasteImportSheet(initialText = '') {
+  const existingChapters = getVisibleChapters();
+  const nextSuggestedDay = existingChapters.reduce((max, c) => (typeof c.day === 'number' && c.day > max ? c.day : max), 0) + 1;
+  const mergeOpts = existingChapters.map((c) =>
+    `<option value="${escapeHtml(c.id)}">${escapeHtml(getChapterDisplay(c).fullLabel)}</option>`
+  ).join('');
+
+  let fillFromText = () => {};
+
+  openSheet('导入 Gemini 今日任务', `
     <div class="field">
-      <textarea class="text-area" id="pasteImportArea" placeholder="把 AI 回复的整段内容直接粘贴到这里即可，不需要手动删前后文字..."></textarea>
+      <textarea class="text-area" id="pasteImportArea" placeholder="把 Gemini 推送的整段回复（JSON 或普通试题文本都可以）直接粘贴到这里...">${escapeHtml(initialText)}</textarea>
     </div>
     <div id="importPreviewBox"></div>
-    <div style="display:flex;gap:10px;">
+    <div id="importMetaEditor" style="display:none;">
+      <div class="import-meta-grid">
+        <div style="width:92px;">
+          <label class="field-label">Day 天数</label>
+          <input type="number" min="1" class="text-input" id="impDayNum" placeholder="${nextSuggestedDay}" />
+        </div>
+        <div style="flex:1;min-width:0;">
+          <label class="field-label">章节 / 今日标题</label>
+          <input type="text" class="text-input" id="impChapterTitle" placeholder="例如：第一章 建设工程监理制度" />
+        </div>
+      </div>
+      ${existingChapters.length ? `
+        <div class="import-mode-row">
+          <label><input type="radio" name="impMode" value="new" checked /> 作为独立每日任务保存（保留历史每天记录）</label>
+          <label><input type="radio" name="impMode" value="merge" /> 追加合并到已有任务/章节</label>
+          <select class="select-input" id="impMergeTarget" style="margin-top:6px;display:none;">${mergeOpts}</select>
+        </div>
+      ` : ''}
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px;">
       <button class="btn btn-flex" id="btnCheckPaste">识别内容</button>
       <button class="btn btn-primary btn-flex" id="btnConfirmImport" disabled>确认导入</button>
     </div>
-    <p class="helper-note">导入后会自动保存在本地；如果已绑定同步，回到页面点一下“同步”即可备份到云端。</p>
+    <p class="helper-note">每次导入的每日任务都会独立保存在本地，之前每一天做的题目、错题和笔记都不会丢失。</p>
   `, (body) => {
     let parsedChapter = null;
     const area = body.querySelector('#pasteImportArea');
     const preview = body.querySelector('#importPreviewBox');
+    const metaEditor = body.querySelector('#importMetaEditor');
+    const dayInput = body.querySelector('#impDayNum');
+    const titleInput = body.querySelector('#impChapterTitle');
+    const mergeSelect = body.querySelector('#impMergeTarget');
     const confirmBtn = body.querySelector('#btnConfirmImport');
+
+    body.querySelectorAll('input[name="impMode"]').forEach((r) => {
+      r.onchange = () => {
+        if (mergeSelect) mergeSelect.style.display = r.value === 'merge' && r.checked ? '' : 'none';
+      };
+    });
 
     const tryParse = () => {
       try {
@@ -1343,44 +1808,85 @@ function openPasteImportSheet() {
         const rCnt = parsedChapter.past.length;
         const kCnt = parsedChapter.kaodian.length;
         const fCnt = parsedChapter.flashcards.length;
+        const srcBadge = parsedChapter.importSource === 'text'
+          ? '（已自动兼容识别纯文本试题）'
+          : '（标准 JSON 完整解析）';
         preview.innerHTML = `<div class="import-preview">
-          已识别：<strong>${escapeHtml(parsedChapter.title)}</strong><br/>
+          已识别：<strong>${escapeHtml(getChapterDisplay(parsedChapter).fullLabel)}</strong> ${srcBadge}<br/>
           练习 ${pCnt} 题 · 真题 ${rCnt} 题 · 考点 ${kCnt} 个 · 闪卡 ${fCnt} 张
         </div>`;
+        metaEditor.style.display = '';
+        dayInput.value = parsedChapter.day || nextSuggestedDay;
+        titleInput.value = parsedChapter.title || parsedChapter.chapter || '';
         confirmBtn.disabled = false;
       } catch (err) {
         parsedChapter = null;
         preview.innerHTML = `<div class="import-error">${escapeHtml(err.message)}</div>`;
+        metaEditor.style.display = 'none';
         confirmBtn.disabled = true;
       }
     };
 
+    fillFromText = (txt) => {
+      if (!area || !document.body.contains(area) || area.value.trim()) return;
+      area.value = txt;
+      tryParse();
+    };
+
     body.querySelector('#btnCheckPaste').onclick = tryParse;
     area.onpaste = () => setTimeout(tryParse, 60);
+    if (initialText && initialText.trim()) tryParse();
 
     confirmBtn.onclick = async () => {
       if (!parsedChapter) return;
-      app.chapters[parsedChapter.id] = parsedChapter;
-      app.meta.activeChapterId = parsedChapter.id;
+      const modeRadio = body.querySelector('input[name="impMode"]:checked');
+      const mode = modeRadio ? modeRadio.value : 'new';
+
+      const customDay = parseInt(dayInput.value, 10);
+      const customTitle = titleInput.value.trim() || parsedChapter.title;
+      const prepared = {
+        ...parsedChapter,
+        day: Number.isFinite(customDay) && customDay > 0 ? customDay : parsedChapter.day,
+        dayLabel: Number.isFinite(customDay) && customDay > 0 ? `Day ${customDay}` : parsedChapter.dayLabel,
+        title: customTitle,
+        chapter: parsedChapter.chapter || customTitle
+      };
+
+      let targetId;
+      if (mode === 'merge' && mergeSelect && app.chapters[mergeSelect.value]) {
+        const existing = app.chapters[mergeSelect.value];
+        const merged = mergeIntoExistingChapter(existing, prepared);
+        app.chapters[existing.id] = merged;
+        targetId = existing.id;
+        showToast(`已追加合并到「${getChapterDisplay(merged).fullLabel}」`);
+      } else {
+        const safeCh = resolveUniqueChapterId(app.chapters, prepared);
+        app.chapters[safeCh.id] = safeCh;
+        targetId = safeCh.id;
+        showToast(`已导入「${getChapterDisplay(safeCh).fullLabel}」`);
+      }
+
+      app.meta.activeChapterId = targetId;
       app.quizIndex = 0;
       await Promise.all([saveChapters(app.chapters), saveMeta(app.meta)]);
       closeSheet();
-      app.activeTab = 'quiz';
+      app.activeTab = (app.chapters[targetId].practice?.length || app.chapters[targetId].past?.length) ? 'quiz' : 'study';
       render();
-      showToast(`已导入「${parsedChapter.title}」`);
     };
   });
+
+  return fillFromText;
 }
 
 function openAddQuestionSheet() {
   const chapters = getVisibleChapters();
   const chOpts = chapters.map((c) =>
-    `<option value="${escapeHtml(c.id)}" ${c.id === app.meta.activeChapterId ? 'selected' : ''}>${escapeHtml(c.title)}</option>`
+    `<option value="${escapeHtml(c.id)}" ${c.id === app.meta.activeChapterId ? 'selected' : ''}>${escapeHtml(getChapterDisplay(c).fullLabel)}</option>`
   ).join('');
 
   openSheet('手动添加一道题', `
     <div class="field">
-      <label class="field-label">放入章节</label>
+      <label class="field-label">放入任务 / 章节</label>
       <select class="select-input" id="aqChapter">${chOpts}</select>
     </div>
     <div class="field" style="display:flex;gap:10px;">
@@ -1563,14 +2069,14 @@ function setupFileInputs() {
     if (!file) return;
     try {
       const text = await file.text();
-      const ch = parseChapterFromText(text);
+      const ch = resolveUniqueChapterId(app.chapters, parseChapterFromText(text));
       app.chapters[ch.id] = ch;
       app.meta.activeChapterId = ch.id;
       app.quizIndex = 0;
       await Promise.all([saveChapters(app.chapters), saveMeta(app.meta)]);
       app.activeTab = 'quiz';
       render();
-      showToast(`已导入「${ch.title}」`);
+      showToast(`已导入「${getChapterDisplay(ch).fullLabel}」`);
     } catch (err) {
       showToast(err.message || '文件解析失败');
     }
@@ -1614,7 +2120,7 @@ function render() {
 
   const bottomBar = document.getElementById('quizBottomBar');
   const pageContent = document.getElementById('pageContent');
-  if (app.activeTab !== 'quiz') {
+  if (app.activeTab !== 'quiz' && app.activeTab !== 'wrong') {
     bottomBar.classList.add('hidden');
     pageContent.classList.add('no-quiz-bar');
   }
@@ -1628,7 +2134,7 @@ function render() {
   else if (app.activeTab === 'library') renderLibraryView();
 }
 
-// ---------- Legacy Inline Mini-Quiz Support (for Chapter 1 Kaodian) ----------
+// ---------- Inline Mini-Quiz Support (Chapter 1 HTML + JSON miniQuiz) ----------
 window.selectMiniOpt = function (tqId, key, isMulti) {
   const box = document.getElementById(tqId);
   if (!box) return;
@@ -1654,10 +2160,10 @@ window.checkMiniQ = function (tqId, ans) {
   });
   if (statusEl) {
     if (chosen === ans) {
-      statusEl.textContent = '✓ 回答正确';
+      statusEl.textContent = '✅ 回答正确！';
       statusEl.style.color = 'var(--green)';
     } else {
-      statusEl.textContent = `✕ 你选了 ${chosen}，正确：${ans}`;
+      statusEl.textContent = `❌ 你选了 ${chosen}，正确答案：${ans}`;
       statusEl.style.color = 'var(--red)';
     }
   }

@@ -106,6 +106,7 @@ export function createDefaultMeta() {
     activeChapterId: 'fg_ch1',
     theme: 'light',
     quizMode: 'single', // 'single' | 'list'
+    wrongMode: 'list',  // 'list' | 'single'
     syncConfig: null,   // { owner, repo, branch, token }
     lastSyncedAt: null
   };
