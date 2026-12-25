@@ -105,9 +105,10 @@ export function createDefaultMeta() {
   return {
     activeChapterId: 'fg_ch1',
     theme: 'light',
-    quizMode: 'single', // 'single' | 'list'
-    wrongMode: 'list',  // 'list' | 'single'
-    syncConfig: null,   // { owner, repo, branch, token }
+    quizMode: 'single',    // 'single' | 'list'
+    wrongMode: 'list',     // 'list' | 'single'
+    studyFontSize: 'sm',   // 'sm' | 'md' | 'lg'
+    syncConfig: null,      // { owner, repo, branch, token }
     lastSyncedAt: null
   };
 }

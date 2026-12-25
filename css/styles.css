@@ -762,16 +762,18 @@ html, body {
 .module-banner .m-tag {
   color: var(--teal);
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--st-mod-tag, 13px);
 }
 .module-banner .m-title {
   color: var(--navy);
   font-weight: 700;
-  font-size: 15.5px;
+  font-size: var(--st-mod-title, 15.5px);
+  line-height: 1.4;
 }
 .module-banner .m-sub {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--st-mod-sub, 12.5px);
+  line-height: 1.45;
 }
 
 .module-label {
@@ -793,31 +795,25 @@ html, body {
 }
 .kd-head {
   padding: 12px 14px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 8px 9px;
   cursor: pointer;
   transition: background 0.14s ease;
 }
 .kd-head:active { background: var(--indigo-bg); }
-.kd-head-left {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  flex: 1;
-}
 .kd-head-right {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  justify-self: end;
 }
 .kd-code {
   background: #1A365D;
   color: #fff;
-  font-size: 12px;
+  font-size: var(--st-kd-code, 12px);
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 5px;
@@ -829,10 +825,11 @@ html, body {
   color: #fff;
 }
 .kd-title {
-  font-size: 15px;
+  font-size: var(--st-kd-title, 15px);
   font-weight: 700;
   color: var(--navy);
-  line-height: 1.4;
+  line-height: 1.42;
+  min-width: 0;
 }
 .kd-master-btn {
   border: 1px solid var(--border-strong);
@@ -865,7 +862,8 @@ html, body {
 .kd-body {
   padding: 14px 14px 16px;
   border-top: 1px solid var(--border);
-  font-size: 14.5px;
+  font-size: var(--st-body, 14.5px);
+  line-height: var(--st-lh, 1.65);
   color: var(--text);
 }
 .kd-card.collapsed .kd-body { display: none; }
@@ -873,11 +871,10 @@ html, body {
 .kd-body p:last-child { margin-bottom: 0; }
 .kd-body strong { color: var(--text); }
 
-/* Rich content inside Kaodian (Original Navy Table + 3-Color Semantic Boxes) */
+/* Rich Tables: Zero Horizontal Scroll — Stacked Key-Value Cards on Phone, Clean Table on Wide Screen */
 .table-wrap {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: visible;
   margin: 10px 0 12px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
@@ -885,9 +882,10 @@ html, body {
 .table-wrap table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
-  min-width: 440px;
+  font-size: var(--st-table-body, 13.8px);
+  line-height: var(--st-lh, 1.65);
   background: var(--surface);
+  table-layout: auto;
 }
 .table-wrap th {
   background: #1A365D;
@@ -906,27 +904,131 @@ html, body {
   border: 1px solid var(--border);
   vertical-align: top;
   color: var(--text);
+  word-break: break-word;
 }
 .table-wrap tbody tr:nth-child(even) td {
   background: var(--surface-subtle);
+}
+
+/* Stacked Card Mode for Mobile / Narrow Viewports (No Horizontal Swipe!) */
+@media (max-width: 680px) {
+  .table-wrap.stacked-cards {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    margin: 10px 0 14px;
+  }
+  .table-wrap.stacked-cards table,
+  .table-wrap.stacked-cards tbody {
+    display: block;
+    width: 100%;
+    background: transparent;
+  }
+  .table-wrap.stacked-cards thead {
+    display: none;
+  }
+  .table-wrap.stacked-cards tbody tr {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .table-wrap.stacked-cards tbody tr:last-child {
+    margin-bottom: 0;
+  }
+  .table-wrap.stacked-cards tbody tr:nth-child(even) td {
+    background: var(--surface);
+  }
+  .table-wrap.stacked-cards td.td-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-bottom: 1px solid var(--indigo-border);
+    background: var(--indigo-bg) !important;
+    color: var(--navy);
+    font-size: var(--st-table-head, 14px);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .table-wrap.stacked-cards td.td-row-head strong {
+    color: var(--navy);
+  }
+  .table-wrap.stacked-cards td.td-row-head[data-label]::after {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .table-wrap.stacked-cards td.td-field {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-bottom: 1px dashed var(--border);
+    background: var(--surface) !important;
+    color: var(--text);
+    font-size: var(--st-table-body, 13.8px);
+    line-height: var(--st-lh, 1.65);
+  }
+  .table-wrap.stacked-cards td.td-field:last-child {
+    border-bottom: none;
+  }
+  .table-wrap.stacked-cards td.td-field[data-label]::before {
+    content: attr(data-label);
+    display: table;
+    margin-bottom: 5px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: var(--st-table-label, 12px);
+    font-weight: 700;
+    line-height: 1.35;
+    background: var(--surface-subtle);
+    color: var(--indigo);
+    border: 1px solid var(--indigo-border);
+  }
+  .table-wrap.stacked-cards td.td-field.td-accent-warn[data-label]::before {
+    background: var(--amber-bg);
+    color: var(--amber);
+    border-color: var(--amber-border);
+  }
+  .table-wrap.stacked-cards td.td-field.td-accent-teal[data-label]::before {
+    background: var(--teal-bg);
+    color: var(--teal);
+    border-color: var(--teal-border);
+  }
 }
 
 .box {
   border-radius: 9px;
   padding: 12px 14px;
   margin: 11px 0;
-  font-size: 14px;
+  font-size: var(--st-box, 14px);
+  line-height: var(--st-lh, 1.65);
   border: 1px solid var(--border);
   border-left-width: 5px;
   background: var(--surface-subtle);
 }
 .box-title {
-  font-size: 14px;
+  font-size: var(--st-box-title, 14px);
   font-weight: 700;
   margin-bottom: 7px;
+  line-height: 1.45;
   color: var(--text);
 }
-.box p { margin: 5px 0; font-size: 14px; }
+.box p { margin: 5px 0; font-size: var(--st-box, 14px); line-height: var(--st-lh, 1.65); }
 .box-quote {
   background: var(--teal-bg);
   border-color: var(--teal-border);
@@ -977,11 +1079,12 @@ body.blur-mode .cloze.revealed {
   gap: 6px;
 }
 .mini-opt {
-  padding: 8px 11px;
+  padding: 9px 11px;
   border-radius: 7px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
-  font-size: 13.8px;
+  font-size: var(--st-mini, 13.8px);
+  line-height: var(--st-lh, 1.62);
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease;
 }
@@ -1011,15 +1114,15 @@ details.ans-details {
 }
 details.ans-details summary {
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: var(--st-ans-sum, 13.5px);
   font-weight: 700;
   color: var(--green);
   outline: none;
 }
 details.ans-details .ans-body {
   margin-top: 7px;
-  font-size: 13.8px;
-  line-height: 1.68;
+  font-size: var(--st-mini, 13.8px);
+  line-height: var(--st-lh, 1.68);
   padding-top: 7px;
   border-top: 1px dashed var(--green-border);
   color: var(--text);
@@ -1036,17 +1139,17 @@ details.ans-details .ans-body {
   box-shadow: var(--shadow-card);
 }
 .fc-tag {
-  font-size: 12px;
+  font-size: var(--st-fc-tag, 12px);
   font-weight: 700;
   color: var(--amber);
   margin-bottom: 6px;
 }
 .fc-q {
-  font-size: 15px;
+  font-size: var(--st-fc-q, 15px);
   font-weight: 700;
   color: var(--navy);
   margin-bottom: 11px;
-  line-height: 1.55;
+  line-height: 1.52;
 }
 details.fc-details {
   background: var(--amber-bg);
@@ -1060,7 +1163,7 @@ details.fc-details summary {
   align-items: center;
   justify-content: space-between;
   color: var(--amber);
-  font-size: 13.5px;
+  font-size: var(--st-ans-sum, 13.5px);
   font-weight: 700;
   cursor: pointer;
   outline: none;
@@ -1078,9 +1181,9 @@ details.fc-details[open] summary::after {
   margin-top: 9px;
   padding-top: 8px;
   border-top: 1px dashed var(--amber-border);
-  font-size: 13.8px;
+  font-size: var(--st-fc-a, 13.8px);
   color: var(--text);
-  line-height: 1.65;
+  line-height: var(--st-lh, 1.65);
 }
 
 
@@ -1604,4 +1707,136 @@ details.fc-details[open] summary::after {
   overflow-y: auto;
   margin-bottom: 12px;
 }
+
+/* ---------- Study Page 3-Tier Font Scaling (小 / 中 / 大) ---------- */
+[data-study-font="sm"] {
+  --st-body: 14.5px;
+  --st-box: 14px;
+  --st-box-title: 14px;
+  --st-kd-title: 15px;
+  --st-kd-code: 12px;
+  --st-mod-title: 15.5px;
+  --st-mod-tag: 13px;
+  --st-mod-sub: 12.5px;
+  --st-mini: 13.8px;
+  --st-ans-sum: 13.5px;
+  --st-fc-tag: 12px;
+  --st-fc-q: 15px;
+  --st-fc-a: 13.8px;
+  --st-table-head: 14px;
+  --st-table-body: 13.8px;
+  --st-table-label: 12px;
+  --st-goal: 13.5px;
+  --st-lh: 1.65;
+}
+
+[data-study-font="md"] {
+  --st-body: 16.5px;
+  --st-box: 16px;
+  --st-box-title: 16px;
+  --st-kd-title: 17px;
+  --st-kd-code: 13.5px;
+  --st-mod-title: 17.5px;
+  --st-mod-tag: 14.5px;
+  --st-mod-sub: 14px;
+  --st-mini: 15.8px;
+  --st-ans-sum: 15.5px;
+  --st-fc-tag: 13.5px;
+  --st-fc-q: 17px;
+  --st-fc-a: 15.8px;
+  --st-table-head: 16px;
+  --st-table-body: 15.8px;
+  --st-table-label: 13.5px;
+  --st-goal: 15.5px;
+  --st-lh: 1.72;
+}
+
+[data-study-font="lg"] {
+  --st-body: 19px;
+  --st-box: 18.5px;
+  --st-box-title: 18.5px;
+  --st-kd-title: 19.5px;
+  --st-kd-code: 15px;
+  --st-mod-title: 20px;
+  --st-mod-tag: 16.5px;
+  --st-mod-sub: 15.5px;
+  --st-mini: 18px;
+  --st-ans-sum: 17.5px;
+  --st-fc-tag: 15px;
+  --st-fc-q: 19.5px;
+  --st-fc-a: 18px;
+  --st-table-head: 18.5px;
+  --st-table-body: 18px;
+  --st-table-label: 15px;
+  --st-goal: 17.5px;
+  --st-lh: 1.78;
+}
+
+#view-study .daily-goal-card {
+  font-size: var(--st-goal, 13.5px);
+  line-height: var(--st-lh, 1.62);
+}
+
+/* At Medium and Large font sizes, give .kd-title full width on row 2 so large titles never squeeze awkwardly */
+#view-study[data-study-font="md"] .kd-head,
+#view-study[data-study-font="lg"] .kd-head {
+  grid-template-columns: auto 1fr;
+  gap: 8px 10px;
+}
+#view-study[data-study-font="md"] .kd-code,
+#view-study[data-study-font="lg"] .kd-code {
+  grid-column: 1;
+  grid-row: 1;
+}
+#view-study[data-study-font="md"] .kd-head-right,
+#view-study[data-study-font="lg"] .kd-head-right {
+  grid-column: 2;
+  grid-row: 1;
+}
+#view-study[data-study-font="md"] .kd-title,
+#view-study[data-study-font="lg"] .kd-title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+#view-study[data-study-font="lg"] .kd-card,
+#view-study[data-study-font="lg"] .fc-card {
+  margin-bottom: 16px;
+}
+#view-study[data-study-font="lg"] .kd-body {
+  padding: 16px 15px 18px;
+}
+#view-study[data-study-font="lg"] .box {
+  padding: 14px 15px;
+  margin: 13px 0;
+}
+
+/* Library Font Size Preview Box */
+.font-preview-box {
+  margin-top: 10px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--navy);
+  background: var(--surface-subtle);
+}
+.font-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.font-preview-title {
+  font-size: var(--st-kd-title, 15px);
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.4;
+}
+.font-preview-text {
+  font-size: var(--st-body, 14.5px);
+  line-height: var(--st-lh, 1.65);
+  color: var(--text);
+  margin: 0;
+}
+
 

@@ -28,6 +28,7 @@ const app = {
     theme: 'light',
     quizMode: 'single',
     wrongMode: 'list',
+    studyFontSize: 'sm',
     syncConfig: null,
     lastSyncedAt: null
   },
@@ -910,10 +911,8 @@ function renderStudyView() {
         ${modHtml}
         <article class="kd-card ${isCollapsed ? 'collapsed' : ''}" data-kd-card="${escapeHtml(mKey)}" data-kd-mod="${escapeHtml(k.module || '')}" data-search="${escapeHtml(searchHay)}">
           <div class="kd-head" data-toggle-kd="${escapeHtml(mKey)}">
-            <div class="kd-head-left">
-              <span class="kd-code">${escapeHtml(k.code)}</span>
-              <span class="kd-title">${escapeHtml(k.title)}</span>
-            </div>
+            <span class="kd-code">${escapeHtml(k.code)}</span>
+            <span class="kd-title">${escapeHtml(k.title)}</span>
             <div class="kd-head-right">
               <button class="kd-master-btn ${isMastered ? 'done' : ''}" data-master-kd="${escapeHtml(mKey)}">
                 ${isMastered ? '✓ 已掌握' : '标记掌握'}
@@ -1051,12 +1050,52 @@ function renderStudyView() {
     if (colFc) colFc.onclick = () => container.querySelectorAll('details.fc-details').forEach((d) => { d.open = false; });
   }
 
+  // Convert dense tables into zero-horizontal-scroll stacked cards on phone screens
+  enhanceMobileTables(container);
+  applyStudyFontSize();
+
   container.querySelectorAll('[data-study-tab]').forEach((btn) => {
     btn.onclick = () => {
       app.studySubTab = btn.dataset.studyTab;
       renderStudyView();
     };
   });
+}
+
+function enhanceMobileTables(root) {
+  if (!root) return;
+  root.querySelectorAll('.table-wrap').forEach((wrap) => {
+    const table = wrap.querySelector('table');
+    if (!table) return;
+    const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    if (!headers.length || !rows.length) return;
+
+    wrap.classList.add('stacked-cards');
+    rows.forEach((tr) => {
+      const cells = Array.from(tr.children).filter((el) => el.tagName === 'TD' || el.tagName === 'TH');
+      cells.forEach((td, idx) => {
+        const label = headers[idx] || '';
+        if (label) td.setAttribute('data-label', label);
+        if (idx === 0) {
+          td.classList.add('td-row-head');
+        } else {
+          td.classList.add('td-field');
+          if (/陷阱|易错|铁律|题眼/.test(label)) {
+            td.classList.add('td-accent-warn');
+          } else if (/处罚|右侧/.test(label)) {
+            td.classList.add('td-accent-teal');
+          }
+        }
+      });
+    });
+  });
+}
+
+function applyStudyFontSize() {
+  const size = ['sm', 'md', 'lg'].includes(app.meta.studyFontSize) ? app.meta.studyFontSize : 'sm';
+  const studyEl = document.getElementById('view-study');
+  if (studyEl) studyEl.setAttribute('data-study-font', size);
 }
 
 // ---------- Wrong Book View (Restored Original Styling + List/Single Redo Modes) ----------
@@ -1547,7 +1586,27 @@ function renderLibraryView() {
       <div>${chapterListHtml || '<p class="helper-note">暂无章节</p>'}</div>
     </div>
 
-    <!-- Card 4: Local File Backup -->
+    <!-- Card 4: Study Page Font Size -->
+    <div class="lib-card">
+      <div class="lib-card-head">
+        <h2 class="lib-card-title">考点页面字号</h2>
+        <span class="status-badge">${app.meta.studyFontSize === 'lg' ? '大' : (app.meta.studyFontSize === 'md' ? '中' : '小（当前标准）')}</span>
+      </div>
+      <div class="segmented" style="margin-bottom:0;">
+        <button class="seg-btn ${(app.meta.studyFontSize || 'sm') === 'sm' ? 'active' : ''}" data-study-font-pick="sm">小（标准）</button>
+        <button class="seg-btn ${app.meta.studyFontSize === 'md' ? 'active' : ''}" data-study-font-pick="md">中</button>
+        <button class="seg-btn ${app.meta.studyFontSize === 'lg' ? 'active' : ''}" data-study-font-pick="lg">大</button>
+      </div>
+      <div class="font-preview-box" data-study-font="${escapeHtml(app.meta.studyFontSize || 'sm')}">
+        <div class="font-preview-head">
+          <span class="kd-code">考点 1</span>
+          <span class="font-preview-title">建设工程监理的涵义与性质</span>
+        </div>
+        <p class="font-preview-text">严格意义上的建设工程监理仅针对<span class="cloze">施工阶段</span>，标题、正文、重点与表格字号会同步等比放大。</p>
+      </div>
+    </div>
+
+    <!-- Card 5: Local File Backup -->
     <div class="lib-card">
       <div class="lib-card-head">
         <h2 class="lib-card-title">手机本地备份</h2>
@@ -1559,6 +1618,19 @@ function renderLibraryView() {
       <p class="helper-note">不联网时也可把所有天数题库和错题保存成一个文件存到手机「文件」App。</p>
     </div>
   `;
+
+  // Bind Study Font Size selector
+  container.querySelectorAll('[data-study-font-pick]').forEach((btn) => {
+    btn.onclick = async () => {
+      const next = btn.dataset.studyFontPick;
+      app.meta.studyFontSize = next;
+      applyStudyFontSize();
+      await saveMeta(app.meta);
+      renderLibraryView();
+      const label = next === 'lg' ? '大' : (next === 'md' ? '中' : '小');
+      showToast(`考点页面字号已切换为「${label}」`);
+    };
+  });
 
   // Bind Import actions
   container.querySelector('#btnQuickClipImport').onclick = handleQuickClipboardImport;
@@ -2190,6 +2262,7 @@ async function init() {
   app.meta = local.meta;
 
   applyTheme();
+  applyStudyFontSize();
   await ensureBuiltInChapters();
 
   // Tab switching
