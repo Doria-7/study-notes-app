@@ -4,59 +4,105 @@
  * chapter merge/dedupe helpers, and legacy Chapter HTML importer.
  */
 
+export const SUBJECT_ORDER = ['法规', '合同', '目标控制', '案例'];
+
+export const SUBJECT_PREFIX_MAP = {
+  法规: 'fg',
+  合同: 'ht',
+  目标控制: 'mb',
+  案例: 'al'
+};
+
+export function normalizeSubject(rawSubject, hintText = '') {
+  const s = String(rawSubject || '').trim();
+  const combined = `${s} ${hintText || ''}`;
+  if (/合同/.test(s)) return '合同';
+  if (/目标|进度|投资|质量控制|三控/.test(s)) return '目标控制';
+  if (/案例/.test(s)) return '案例';
+  if (/法规|概论|监理制度/.test(s)) return '法规';
+  if (s && s !== '备考' && s !== '每日任务') return s;
+  if (/合同管理|标准.*招标文件|施工合同|设计合同|材料设备采购/.test(combined)) return '合同';
+  if (/目标控制|投资控制|进度控制|网络计划|双代号|时标网络|工程量清单|赢得值|流水施工/.test(combined)) return '目标控制';
+  if (/案例分析/.test(combined)) return '案例';
+  if (/法规|监理|建筑法|条例|50319|86号令|公司法|全过程工程咨询/.test(combined)) return '法规';
+  return s || '法规';
+}
+
+export function getSubjectCodePrefix(subject) {
+  const norm = normalizeSubject(subject);
+  return SUBJECT_PREFIX_MAP[norm] || 'task';
+}
+
 export const GEMINI_DAILY_PROMPT = `【刷题 App 同步格式指令（请固定追加在每天推送的最末尾）】
-请照常按计划推送我今天的学习安排和讲解；但在每天回复的【最末尾】，请务必附带一个完整合法的 \`\`\`json ... \`\`\` 代码块，方便我一键复制导入到手机刷题 App：
+请按今日学习进度推送简明导读，并在回复的【最末尾】附带一个完整合法的 \`\`\`json ... \`\`\` 代码块，供我一键复制导入手机刷题 App：
 
-1. id 必须按天数唯一命名（如 "day01_fg_ch1"、"day02_fg_ch1"），严禁与前一天重复，否则会覆盖历史记录。
-2. day 填第几天整数（如 1、2、3），dayLabel 填 "Day 1"，chapter 填对应教材章节名（如 "法规 · 第一章 建设工程监理制度"），title 填今日主题或章节名，dailyGoal 用一句话写今日目标。
-3. 保证 100% 合法 JSON：正文中如需引号请一律用中文“”或「」，严禁在文字里出现未转义英文双引号 "，不要写注释或尾逗号。
-4. 背诵遮罩：考点中的数字、时间、金额、关键词请用双花括号包裹，如 {{3000万元以上}}，App 会自动变成背诵遮罩。
-5. 题目与全选项精析：单选 answer 填单个大写字母（如 "C"），多选按字母升序连写（如 "ABE"）；每题 explain 必须写清【本题考查】、【逐项解析】（说明正确项为何对、每个错误项错在哪）与【关联拓展】，换行用 \\n。
+1. 唯一 ID 与多科目规范：subject 固定填 "法规" / "合同" / "目标控制" / "案例" 之一；id 必须带科目前缀与天数（如 "fg_day06_ch2_2"、"ht_day01_ch1"、"mb_day01_jd1"），严禁与历史重复。
+2. 日期与标题：day 填第几天整数，dayLabel 填 "Day X"，date 填 YYYY-MM-DD，chapter 填 2027 官方教材对应章节名（如 "法规 · 第一章 工程监理及相关制度"），title 填今日主题，dailyGoal 用一句话写今日目标。
+3. 100% 合法 JSON 且严禁省略：
+   - 正文引号一律用中文“”或「」，严禁出现未转义英文双引号 "，不要写注释或尾逗号；
+   - 计算公式与符号一律用 Unicode（× ÷ ² ³ ≤ ≥ →），严禁出现 LaTeX 反斜杠命令（如 \\times、\\frac）；
+   - 严禁使用 "..."、"同上"、"详见正文" 省略任何题目、考点或解析，当日全部练习与真题必须全量输出。
+4. 背诵遮罩与表格：考点中的数字、时限、金额、关键词用 {{遮罩内容}} 包裹；若某考点含对照表，可写入该考点的 tables 数组；若当日有多张易混对比/复盘总表，统一写入 compareTables 数组（手机端自动转为无横滑卡片）。
+5. 题目与三段式全选项精析：
+   - 单选题 type 填 "single"（4 选项 A~D，answer 填单个大写字母如 "C"）；多选题 type 填 "multi"（必须给足 5 选项 A~E，answer 按升序连写如 "ABE"）；
+   - 真题放入 past 数组，meta 标注年份或 "真题母题·待核"（严禁编造真题年份与原卷题号）；
+   - 每题（含以题促学 miniQuizzes）的 explain 必须写齐【本题考查】、【逐项解析】（逐一点明每个对/错选项原因）与【关联拓展】，换行用 \\n。
 
-JSON 字段模板（字段名不可更改，没有某项时留空数组 [] 或 null）：
+JSON 字段模板（字段名不可更改，无某项时留空数组 []）：
 \`\`\`json
 {
-  "id": "day01_fg_ch1",
-  "day": 1,
-  "dayLabel": "Day 1",
-  "date": "2026-12-25",
+  "id": "fg_day06_ch2_2",
+  "day": 6,
+  "dayLabel": "Day 6",
+  "date": "2026-12-28",
   "subject": "法规",
-  "chapter": "第一章 建设工程监理制度",
-  "title": "第一章 建设工程监理制度（上）",
-  "dailyGoal": "掌握监理涵义、四大特点与四大性质，完成今日巩固练习。",
+  "chapter": "第二章 工程监理相关法律法规及标准",
+  "title": "第二章（2/4）招标投标法及实施条例 + 民法典合同编",
+  "dailyGoal": "掌握招投标时限与禁止行为、民法典合同订立与违约责任，完成闭卷练习。",
   "kaodian": [
     {
       "id": "k1",
-      "module": "模块一 · 建设工程监理概述",
+      "module": "模块一 · 招标投标法核心时限",
       "code": "考点 1",
       "title": "考点标题",
       "keywords": ["关键词1", "关键词2"],
       "points": ["要点 1：核心数字用 {{背诵遮罩}} 标出"],
+      "tables": [
+        {
+          "title": "考点内对照表标题（无表则留空数组 []）",
+          "headers": ["对比项", "法定要求", "常考陷阱"],
+          "rows": [["发售招标文件", "不少于 {{5日}}", "误改为 5 个工作日"]]
+        }
+      ],
       "quoteTitle": "对应法条或规范原文（无则留空）",
       "quoteText": "原文内容，重点可用 {{遮罩}}",
       "memoryTip": "速记口诀或避坑提醒（无则留空）",
-      "miniQuiz": {
-        "title": "以题促学（单选）",
-        "type": "single",
-        "stem": "题干（　　）。",
-        "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
-        "answer": "C",
-        "explain": "【本题考查】...\\n【逐项解析】\\n• C 对：...\\n• A/B/D 错：..."
-      }
+      "miniQuizzes": [
+        {
+          "title": "以题促学（单选）",
+          "type": "single",
+          "stem": "题干（　　）。",
+          "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
+          "answer": "C",
+          "explain": "【本题考查】...\\n【逐项解析】\\n• C 对：...\\n• A 错：...\\n• B 错：...\\n• D 错：...\\n【关联拓展】..."
+        }
+      ]
     }
   ],
   "flashcards": [
     {
       "tag": "速记卡 1 · 考点 1",
       "q": "正面提问",
-      "a": "背面答案与口诀"
+      "a": "背面答案与口诀（重点可用 {{遮罩}}）"
     }
   ],
-  "compareTable": {
-    "title": "易混考点对比表",
-    "headers": ["对比项", "概念A", "概念B", "秒分铁律"],
-    "rows": [["对比点1", "说明A", "说明B", "区分口诀"]]
-  },
+  "compareTables": [
+    {
+      "title": "易混考点对比总表",
+      "headers": ["对比项", "概念A", "概念B", "秒分铁律"],
+      "rows": [["对比点1", "说明A", "说明B", "区分口诀"]]
+    }
+  ],
   "practice": [
     {
       "id": "p1",
@@ -67,9 +113,30 @@ JSON 字段模板（字段名不可更改，没有某项时留空数组 [] 或 n
       "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
       "answer": "C",
       "explain": "【本题考查】...\\n【逐项解析】\\n• C 对：...\\n• A 错：...\\n• B 错：...\\n• D 错：...\\n【关联拓展】..."
+    },
+    {
+      "id": "p2",
+      "label": "练 2",
+      "type": "multi",
+      "meta": "考点 1",
+      "stem": "多选题题干（　　）。",
+      "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4", "E. 选项5"],
+      "answer": "ABE",
+      "explain": "【本题考查】...\\n【逐项解析】\\n• A/B/E 对：...\\n• C 错：...\\n• D 错：...\\n【关联拓展】..."
     }
   ],
-  "past": []
+  "past": [
+    {
+      "id": "r1",
+      "label": "真题 1",
+      "type": "single",
+      "meta": "真题母题·待核",
+      "stem": "真题题干（　　）。",
+      "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
+      "answer": "B",
+      "explain": "【本题考查】...\\n【逐项解析】\\n• B 对：...\\n• A 错：...\\n• C 错：...\\n• D 错：...\\n【关联拓展】..."
+    }
+  ]
 }
 \`\`\``;
 
@@ -102,6 +169,38 @@ function stripLeadingDayPrefix(str) {
     .trim();
 }
 
+function normalizeTableObject(t, defaultTitle = '') {
+  if (!t || typeof t !== 'object') return null;
+  const rows = Array.isArray(t.rows)
+    ? t.rows.map((r) => (Array.isArray(r) ? r.map((c) => String(c ?? '')) : [])).filter((r) => r.length > 0)
+    : [];
+  if (!rows.length) return null;
+  const headers = Array.isArray(t.headers) ? t.headers.map((h) => String(h ?? '').trim()) : [];
+  return {
+    title: String(t.title || defaultTitle).trim(),
+    headers,
+    rows
+  };
+}
+
+function normalizeTableList(singleOrArr, extraArr, defaultTitle = '') {
+  const list = [];
+  const seen = new Set();
+  const pushOne = (item) => {
+    const norm = normalizeTableObject(item, defaultTitle);
+    if (!norm) return;
+    const key = `${norm.title}|${norm.headers.join(',')}|${norm.rows.length}|${(norm.rows[0] || []).join(',')}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    list.push(norm);
+  };
+  if (Array.isArray(extraArr)) extraArr.forEach(pushOne);
+  else if (extraArr && typeof extraArr === 'object') pushOne(extraArr);
+  if (Array.isArray(singleOrArr)) singleOrArr.forEach(pushOne);
+  else if (singleOrArr && typeof singleOrArr === 'object') pushOne(singleOrArr);
+  return list;
+}
+
 function normalizeQuestion(q, idx, prefix) {
   const rawAns = Array.isArray(q.answer) ? q.answer.join('') : String(q.answer || '');
   const answer = rawAns
@@ -126,7 +225,7 @@ function normalizeQuestion(q, idx, prefix) {
     return `${letters[i] || String.fromCharCode(65 + i)}. ${opt}`;
   });
 
-  const type = q.type === 'multi' || answer.length > 1 ? 'multi' : 'single';
+  const type = q.type === 'multi' || answer.length > 1 || options.length >= 5 ? (q.type === 'single' && answer.length <= 1 ? 'single' : (q.type === 'multi' || answer.length > 1 ? 'multi' : 'single')) : 'single';
 
   return {
     id: String(q.id || `${prefix}${idx + 1}`).trim(),
@@ -166,11 +265,13 @@ export function normalizeChapterData(raw) {
   const cleanTitle = day ? (stripLeadingDayPrefix(rawTitle) || rawTitle) : rawTitle;
   const rawChapter = String(raw.chapter || '').trim();
   const chapter = rawChapter ? (day ? (stripLeadingDayPrefix(rawChapter) || rawChapter) : rawChapter) : cleanTitle;
+  const subject = normalizeSubject(raw.subject, `${chapter} ${cleanTitle} ${raw.dailyGoal || ''}`);
+  const subjPrefix = getSubjectCodePrefix(subject);
 
   const rawId = String(raw.id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
   const id = /[a-zA-Z0-9]{2,}/.test(rawId)
     ? rawId
-    : (day ? `day${String(day).padStart(2, '0')}_${slugifyId(cleanTitle).slice(-8)}` : slugifyId(cleanTitle));
+    : (day ? `${subjPrefix}_day${String(day).padStart(2, '0')}_${slugifyId(cleanTitle).slice(-6)}` : slugifyId(cleanTitle));
 
   const practiceSrc = Array.isArray(raw.practice)
     ? raw.practice
@@ -191,6 +292,7 @@ export function normalizeChapterData(raw) {
         title: String(k.title || `考点 ${i + 1}`).trim(),
         keywords: Array.isArray(k.keywords) ? k.keywords.map(String) : [],
         points: Array.isArray(k.points) ? k.points.map(String) : [],
+        tables: normalizeTableList(k.table, k.tables),
         quoteTitle: String(k.quoteTitle || '').trim(),
         quoteText: String(k.quoteText || '').trim(),
         memoryTip: String(k.memoryTip || '').trim(),
@@ -210,17 +312,11 @@ export function normalizeChapterData(raw) {
         .filter((fc) => fc.q && (fc.a || fc.aHtml))
     : [];
 
-  let compareTable = null;
-  if (raw.compareTable && Array.isArray(raw.compareTable.rows) && raw.compareTable.rows.length) {
-    compareTable = {
-      title: String(raw.compareTable.title || '易混考点对比').trim(),
-      headers: Array.isArray(raw.compareTable.headers) ? raw.compareTable.headers.map(String) : [],
-      rows: raw.compareTable.rows.map((r) => (Array.isArray(r) ? r.map(String) : []))
-    };
-  }
+  const compareTables = normalizeTableList(raw.compareTable, raw.compareTables, '易混考点对比总表');
+  const compareTable = compareTables.length ? compareTables[0] : null;
 
-  if (!practice.length && !past.length && !kaodian.length && !flashcards.length) {
-    throw new Error('没有识别到任何题目或考点，请检查导入内容');
+  if (!practice.length && !past.length && !kaodian.length && !flashcards.length && !compareTables.length) {
+    throw new Error('没有识别到任何题目、考点或表格，请检查导入内容');
   }
 
   return {
@@ -228,7 +324,7 @@ export function normalizeChapterData(raw) {
     day: day || null,
     dayLabel: dayLabel || '',
     date: String(raw.date || '').trim(),
-    subject: String(raw.subject || '备考').trim(),
+    subject,
     chapter,
     title: cleanTitle,
     dailyGoal: String(raw.dailyGoal || raw.summary || '').trim(),
@@ -240,6 +336,7 @@ export function normalizeChapterData(raw) {
     kaodian,
     flashcards,
     compareTable,
+    compareTables,
     practice,
     past,
     pastExtraHtml: raw.pastExtraHtml ? String(raw.pastExtraHtml) : ''
@@ -253,7 +350,8 @@ export function resolveUniqueChapterId(existingMap, chapter) {
   if (!existingMap || !existingMap[chapter.id] || existingMap[chapter.id].deleted) {
     return chapter;
   }
-  const base = chapter.day ? `day${String(chapter.day).padStart(2, '0')}` : chapter.id;
+  const subjPrefix = getSubjectCodePrefix(chapter.subject);
+  const base = chapter.day ? `${subjPrefix}_day${String(chapter.day).padStart(2, '0')}` : chapter.id;
   let suffix = 2;
   let nextId = `${base}_${Date.now().toString(36).slice(-4)}`;
   while (existingMap[nextId] && !existingMap[nextId].deleted) {
@@ -303,11 +401,24 @@ export function mergeIntoExistingChapter(existing, incoming) {
     }
   }
 
+  const baseTables = normalizeTableList(existing.compareTable, existing.compareTables);
+  const addTables = normalizeTableList(incoming.compareTable, incoming.compareTables);
+  const mergedCompareTables = baseTables.slice();
+  const seenTableKeys = new Set(baseTables.map((t) => `${t.title}|${(t.headers || []).join(',')}|${t.rows.length}`));
+  for (const t of addTables) {
+    const key = `${t.title}|${(t.headers || []).join(',')}|${t.rows.length}`;
+    if (!seenTableKeys.has(key)) {
+      seenTableKeys.add(key);
+      mergedCompareTables.push(t);
+    }
+  }
+
   return {
     ...existing,
     kaodian: mergedKaodian,
     flashcards: mergedFlashcards,
-    compareTable: existing.compareTable || incoming.compareTable || null,
+    compareTables: mergedCompareTables,
+    compareTable: mergedCompareTables[0] || null,
     practice: dedupeQuestions(existing.practice, incoming.practice, 'p'),
     past: dedupeQuestions(existing.past, incoming.past, 'r'),
     dailyGoal: existing.dailyGoal || incoming.dailyGoal || '',
@@ -545,7 +656,7 @@ export function parsePlainTextDailyTask(rawInput) {
   return normalizeChapterData({
     day,
     dayLabel: day ? `Day ${day}` : '',
-    subject: '每日任务',
+    subject: normalizeSubject('', `${chapterTitle} ${dailyGoal} ${cleanText.slice(0, 600)}`),
     chapter: chapterTitle,
     title: chapterTitle,
     dailyGoal,
@@ -558,10 +669,167 @@ export function parsePlainTextDailyTask(rawInput) {
   });
 }
 
+const LATEX_INLINE_REPLACERS = [
+  ['times', '×'],
+  ['div', '÷'],
+  ['leq', '≤'],
+  ['geq', '≥'],
+  ['approx', '≈'],
+  ['rightarrow', '→'],
+  ['cdot', '·'],
+  ['pm', '±'],
+  ['neq', '≠']
+];
+
+/**
+ * String-aware forgiving JSON sanitizer:
+ * - Escapes bare newlines/tabs inside JSON strings
+ * - Replaces accidental LaTeX math escapes (\times, \div, etc.) with Unicode
+ * - Escapes invalid backslash sequences inside strings so JSON.parse won't crash
+ * - Strips JS comments and trailing commas outside strings
+ */
+export function sanitizeJsonCandidate(raw) {
+  const src = String(raw || '').replace(/^\uFEFF/, '').replace(/[\u200B-\u200D]/g, '');
+  let out = '';
+  let inString = false;
+  let i = 0;
+
+  while (i < src.length) {
+    const ch = src[i];
+
+    if (inString) {
+      if (ch === '"') {
+        inString = false;
+        out += ch;
+        i++;
+        continue;
+      }
+      if (ch === '\r') {
+        if (src[i + 1] === '\n') i++;
+        out += '\\n';
+        i++;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        i++;
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        i++;
+        continue;
+      }
+      if (ch === '\\') {
+        const next = src[i + 1];
+        if (next === undefined) {
+          out += '\\\\';
+          i++;
+          continue;
+        }
+        // Check accidental LaTeX math symbols like \times, \div, \leq
+        let matchedLatex = false;
+        for (const [cmd, sym] of LATEX_INLINE_REPLACERS) {
+          if (src.startsWith(cmd, i + 1)) {
+            const after = src[i + 1 + cmd.length];
+            if (!after || !/[a-zA-Z]/.test(after)) {
+              out += sym;
+              i += 1 + cmd.length;
+              matchedLatex = true;
+              break;
+            }
+          }
+        }
+        if (matchedLatex) continue;
+
+        // Protect \frac, \text, \beta, \begin, \end from turning into \f / \t / \b control chars
+        const latexCtrl = src.slice(i + 1).match(/^(frac|text|beta|boxed|begin|end)(?![a-zA-Z])/);
+        if (latexCtrl) {
+          out += '\\\\' + latexCtrl[1];
+          i += 1 + latexCtrl[1].length;
+          continue;
+        }
+
+        if ('"\\/bfnrt'.includes(next)) {
+          out += '\\' + next;
+          i += 2;
+          continue;
+        }
+        if (next === 'u' && /^[0-9a-fA-F]{4}/.test(src.slice(i + 2, i + 6))) {
+          out += src.slice(i, i + 6);
+          i += 6;
+          continue;
+        }
+        // Invalid escape sequence -> escape the backslash itself
+        out += '\\\\' + next;
+        i += 2;
+        continue;
+      }
+      const code = ch.charCodeAt(0);
+      if (code < 0x20) {
+        out += ' ';
+        i++;
+        continue;
+      }
+      out += ch;
+      i++;
+    } else {
+      if (ch === '"') {
+        inString = true;
+        out += ch;
+        i++;
+        continue;
+      }
+      // Strip // line comments outside strings
+      if (ch === '/' && src[i + 1] === '/') {
+        i += 2;
+        while (i < src.length && src[i] !== '\n') i++;
+        continue;
+      }
+      // Strip /* block comments */ outside strings
+      if (ch === '/' && src[i + 1] === '*') {
+        i += 2;
+        while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++;
+        i += 2;
+        continue;
+      }
+      out += ch;
+      i++;
+    }
+  }
+
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+
+function isLikelyTruncatedJson(text) {
+  const s = String(text || '');
+  const hasOpenFence = /```json\s*\{[\s\S]+$/i.test(s) && !/```json\s*\{[\s\S]+```/i.test(s);
+  if (hasOpenFence) return true;
+  const startIdx = s.search(/\{\s*"(?:id|day|dayLabel|title|chapter|subject|kaodian|practice|questions)"/);
+  if (startIdx === -1) return false;
+  const slice = s.slice(startIdx);
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let i = 0; i < slice.length; i++) {
+    const c = slice[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+    } else {
+      if (c === '"') inStr = true;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+    }
+  }
+  return inStr || depth > 0;
+}
+
 /**
  * Dual-channel parser:
  * 1) Legacy standalone HTML
- * 2) Standard JSON (inside code fences or mixed with prose)
+ * 2) Standard JSON (inside code fences or mixed with prose, with forgiving sanitizer)
  * 3) Plain-text / Markdown Gemini daily push fallback
  */
 export function parseChapterFromText(input) {
@@ -601,16 +869,20 @@ export function parseChapterFromText(input) {
 
   let jsonErr = null;
   for (const cand of candidates) {
-    try {
-      const cleaned = cand
-        .replace(/^\uFEFF/, '')
-        .replace(/,\s*([}\]])/g, '$1');
-      const parsed = JSON.parse(cleaned);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return normalizeChapterData({ ...parsed, importSource: 'json' });
+    if (!cand || cand[0] !== '{') continue;
+    const attempts = [
+      sanitizeJsonCandidate(cand),
+      cand.replace(/^\uFEFF/, '')
+    ];
+    for (const attempt of attempts) {
+      try {
+        const parsed = JSON.parse(attempt);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return normalizeChapterData({ ...parsed, importSource: 'json' });
+        }
+      } catch (e) {
+        jsonErr = e;
       }
-    } catch (e) {
-      jsonErr = e;
     }
   }
 
@@ -618,9 +890,12 @@ export function parseChapterFromText(input) {
   try {
     return parsePlainTextDailyTask(text);
   } catch (textErr) {
+    if (isLikelyTruncatedJson(text)) {
+      throw new Error('检测到文末 JSON 代码块不完整（可能因 Gemini 单次回复过长被截断）。请让 Gemini 单独重新输出本天的完整 JSON 代码块后再粘贴。');
+    }
     const looksLikeBrokenJson = /```json|"(?:practice|kaodian|questions)"\s*:/.test(text);
     if (looksLikeBrokenJson && jsonErr) {
-      throw new Error('检测到 JSON 但格式有语法错误（可能被截断或混入了英文双引号）：' + jsonErr.message);
+      throw new Error('检测到 JSON 但格式有语法错误（可能混入了未转义英文双引号或缺少括号）：' + jsonErr.message);
     }
     throw textErr;
   }

@@ -1839,4 +1839,86 @@ details.fc-details[open] summary::after {
   margin: 0;
 }
 
+/* ---------- v1.2 Enhancements: Subject Badges, 3-Section Explain, 待核 Tag, Inner Tables ---------- */
+.pill-verify {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  font-weight: 700;
+}
+
+.exp-sec-tag {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--navy);
+  margin-top: 4px;
+}
+.exp-ok {
+  color: var(--green) !important;
+  font-weight: 700;
+}
+.exp-bad {
+  color: var(--red) !important;
+  font-weight: 700;
+}
+
+.kd-table-title {
+  font-size: var(--st-box-title, 14px);
+  font-weight: 700;
+  color: var(--navy);
+  margin: 12px 0 4px;
+  line-height: 1.45;
+}
+
+.subj-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.subj-fg {
+  background: var(--indigo-bg);
+  color: var(--navy);
+  border: 1px solid var(--indigo-border);
+}
+.subj-ht {
+  background: var(--teal-bg);
+  color: var(--teal);
+  border: 1px solid var(--teal-border);
+}
+.subj-mb {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+.subj-al {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+}
+.subj-other {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.chip-ellipsis {
+  max-width: 196px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .import-meta-grid {
+    flex-wrap: wrap;
+  }
+  .import-meta-grid > div:last-child {
+    flex: 1 0 100% !important;
+  }
+}
+
 

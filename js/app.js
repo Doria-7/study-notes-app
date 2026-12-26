@@ -13,6 +13,9 @@ import {
 } from './sync.js';
 import {
   GEMINI_DAILY_PROMPT,
+  SUBJECT_ORDER,
+  normalizeSubject,
+  getSubjectCodePrefix,
   parseChapterFromText,
   normalizeChapterData,
   resolveUniqueChapterId,
@@ -41,11 +44,14 @@ const app = {
   blurMode: false,
   collapsedKd: {},
   wrongStatus: 'active', // 'active' | 'solved'
+  wrongSubject: 'all',
   wrongChapter: 'all',
   wrongIndex: 0,
   wrongExpandAll: false,
   wrongNoteOpen: {},     // { [qKey]: true }
   wrongRedo: {},         // { [qKey]: { active: bool, chosen: [], graded: null } }
+  librarySubject: 'all',
+  pickerSubject: 'all',
   syncing: false
 };
 
@@ -79,7 +85,71 @@ function renderExplain(explain) {
   if (/<(strong|br|p|div|ul|li|span)\b/i.test(explain)) {
     return explain;
   }
-  return renderClozeText(explain);
+  let html = renderClozeText(explain);
+  // Highlight standard 3-section headers
+  html = html.replace(/【(本题考查|逐项解析|关联拓展)】/g, '<span class="exp-sec-tag">【$1】</span>');
+  // Highlight per-option verdicts (e.g., "• C 对：" / "• A/B 错（...）：")
+  html = html.replace(
+    /(^|<br\/>)(\s*[•·\-]?\s*)([A-F](?:[、/,，和与]?[A-F])*\s*对(?:（[^）]{0,24}）|\([^)]{0,24}\))?[：:])/g,
+    '$1$2<strong class="exp-ok">$3</strong>'
+  );
+  html = html.replace(
+    /(^|<br\/>)(\s*[•·\-]?\s*)([A-F](?:[、/,，和与]?[A-F])*\s*错(?:（[^）]{0,24}）|\([^)]{0,24}\))?[：:])/g,
+    '$1$2<strong class="exp-bad">$3</strong>'
+  );
+  return html;
+}
+
+function getChapterSubject(ch) {
+  if (!ch) return '法规';
+  return normalizeSubject(ch.subject, `${ch.chapter || ''} ${ch.title || ''}`);
+}
+
+function getSubjectRank(subj) {
+  const idx = SUBJECT_ORDER.indexOf(subj);
+  return idx === -1 ? SUBJECT_ORDER.length : idx;
+}
+
+function getSubjectBadgeClass(subj) {
+  if (subj === '法规') return 'subj-fg';
+  if (subj === '合同') return 'subj-ht';
+  if (subj === '目标控制') return 'subj-mb';
+  if (subj === '案例') return 'subj-al';
+  return 'subj-other';
+}
+
+function getDistinctSubjects(chapters) {
+  const set = new Set();
+  (chapters || []).forEach((ch) => set.add(getChapterSubject(ch)));
+  return Array.from(set).sort((a, b) => {
+    const ra = getSubjectRank(a);
+    const rb = getSubjectRank(b);
+    if (ra !== rb) return ra - rb;
+    return a.localeCompare(b, 'zh-CN');
+  });
+}
+
+function getCompareTables(ch) {
+  if (!ch) return [];
+  if (Array.isArray(ch.compareTables) && ch.compareTables.length) {
+    return ch.compareTables.filter((t) => t && Array.isArray(t.rows) && t.rows.length);
+  }
+  if (ch.compareTable && Array.isArray(ch.compareTable.rows) && ch.compareTable.rows.length) {
+    return [ch.compareTable];
+  }
+  return [];
+}
+
+function getKaodianTables(kd) {
+  if (!kd) return [];
+  const out = [];
+  if (Array.isArray(kd.tables)) {
+    kd.tables.forEach((t) => { if (t && Array.isArray(t.rows) && t.rows.length) out.push(t); });
+  }
+  if (!out.length && kd.table && Array.isArray(kd.table.rows) && kd.table.rows.length) {
+    out.push(kd.table);
+  }
+  return out;
 }
 
 function parseOptionParts(optStr, idx) {
@@ -104,13 +174,14 @@ function scoreQuestion(q, chosenArr) {
 }
 
 function getChapterDisplay(ch) {
-  if (!ch) return { dayNum: null, dayBadge: '', chapterName: '', displayTitle: '选择任务', fullLabel: '选择任务' };
+  if (!ch) return { dayNum: null, dayBadge: '', subject: '法规', chapterName: '', displayTitle: '选择任务', fullLabel: '选择任务' };
   const dayNum = typeof ch.day === 'number' && ch.day > 0 ? ch.day : null;
   const dayBadge = ch.dayLabel || (dayNum ? `Day ${dayNum}` : '');
+  const subject = getChapterSubject(ch);
   const displayTitle = ch.title || ch.chapter || '未命名';
   const chapterName = ch.chapter || displayTitle;
   const fullLabel = dayBadge ? `${dayBadge} · ${displayTitle}` : displayTitle;
-  return { dayNum, dayBadge, chapterName, displayTitle, fullLabel };
+  return { dayNum, dayBadge, subject, chapterName, displayTitle, fullLabel };
 }
 
 function getChapterStats(ch) {
@@ -144,6 +215,12 @@ function getVisibleChapters() {
   return Object.values(app.chapters)
     .filter((ch) => ch && !ch.deleted)
     .sort((a, b) => {
+      const sa = getChapterSubject(a);
+      const sb = getChapterSubject(b);
+      const ra = getSubjectRank(sa);
+      const rb = getSubjectRank(sb);
+      if (ra !== rb) return ra - rb;
+      if (sa !== sb) return sa.localeCompare(sb, 'zh-CN');
       const aHasDay = typeof a.day === 'number' && a.day > 0;
       const bHasDay = typeof b.day === 'number' && b.day > 0;
       if (aHasDay && bHasDay) {
@@ -193,6 +270,7 @@ function getWrongEntries() {
     entries.push({
       key,
       chapterId,
+      chapterSubject: disp.subject,
       chapterDay: disp.dayNum,
       chapterDayBadge: disp.dayBadge,
       chapterTitle: disp.fullLabel,
@@ -562,7 +640,7 @@ function buildQuestionCardHtml(ch, kind, q, idx, total, isSingleMode) {
       <div class="q-head">
         <span class="pill ${q.type === 'multi' ? 'pill-multi' : 'pill-single'}">${q.type === 'multi' ? '多选 · 2分' : '单选 · 1分'}</span>
         ${q.label ? `<span class="pill pill-meta">${escapeHtml(q.label)}</span>` : ''}
-        ${q.meta ? `<span class="pill pill-meta">${escapeHtml(q.meta)}</span>` : ''}
+        ${q.meta ? `<span class="pill ${/待核/.test(q.meta) ? 'pill-verify' : 'pill-meta'}">${/待核/.test(q.meta) ? '⚠ ' : ''}${escapeHtml(q.meta)}</span>` : ''}
       </div>
       <div class="q-stem">${escapeHtml(q.stem)}</div>
       <div class="q-options">${optionsHtml}</div>
@@ -791,11 +869,32 @@ function buildMiniQuizBoxHtml(tqId, mq) {
   `;
 }
 
+function buildStructuredTableHtml(tbl, showInlineTitle = false) {
+  if (!tbl || !Array.isArray(tbl.rows) || !tbl.rows.length) return '';
+  const ths = (tbl.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join('');
+  const trs = tbl.rows
+    .map((row) => `<tr>${row.map((cell) => `<td>${/<[a-z]/i.test(cell) ? cell : renderClozeText(cell)}</td>`).join('')}</tr>`)
+    .join('');
+  const titleHtml = showInlineTitle && tbl.title
+    ? `<div class="kd-table-title">📊 ${escapeHtml(tbl.title)}</div>`
+    : '';
+  return `
+    ${titleHtml}
+    <div class="table-wrap">
+      <table>${ths ? `<thead><tr>${ths}</tr></thead>` : ''}<tbody>${trs}</tbody></table>
+    </div>
+  `;
+}
+
 function buildKaodianBodyHtml(chId, kd) {
   if (kd.bodyHtml) return kd.bodyHtml;
   let html = '';
   if (kd.points && kd.points.length) {
     html += kd.points.map((pt) => `<p>• ${renderClozeText(pt)}</p>`).join('');
+  }
+  const kdTables = getKaodianTables(kd);
+  if (kdTables.length) {
+    html += kdTables.map((t) => buildStructuredTableHtml(t, true)).join('');
   }
   if (kd.quoteText) {
     html += `
@@ -849,27 +948,33 @@ function renderStudyView() {
 
   const kds = ch.kaodian || [];
   const fcs = ch.flashcards || [];
+  const cmpTables = getCompareTables(ch);
+  const hasCardsOrTables = fcs.length > 0 || cmpTables.length > 0;
   const goalHtml = buildDailyGoalHtml(ch);
 
-  const segHtml = (kds.length && (fcs.length || ch.compareTable)) ? `
+  const cardsCountBadge = fcs.length && cmpTables.length > 1
+    ? `${fcs.length}卡·${cmpTables.length}表`
+    : (fcs.length ? `${fcs.length}` : `${cmpTables.length}表`);
+
+  const segHtml = (kds.length && hasCardsOrTables) ? `
     <div class="segmented">
       <button class="seg-btn ${app.studySubTab === 'kaodian' ? 'active' : ''}" data-study-tab="kaodian">
         📖 考点精讲 <span class="seg-count">${kds.length}</span>
       </button>
       <button class="seg-btn ${app.studySubTab === 'cards' ? 'active' : ''}" data-study-tab="cards">
-        🃏 速记闪卡 & 对比 <span class="seg-count">${fcs.length}</span>
+        🃏 速记闪卡 & 对比 <span class="seg-count">${cardsCountBadge}</span>
       </button>
     </div>
   ` : '';
 
-  if (app.studySubTab === 'cards' && !fcs.length && !ch.compareTable && kds.length) {
+  if (app.studySubTab === 'cards' && !hasCardsOrTables && kds.length) {
     app.studySubTab = 'kaodian';
   }
-  if (app.studySubTab === 'kaodian' && !kds.length && (fcs.length || ch.compareTable)) {
+  if (app.studySubTab === 'kaodian' && !kds.length && hasCardsOrTables) {
     app.studySubTab = 'cards';
   }
 
-  if (!kds.length && !fcs.length && !ch.compareTable) {
+  if (!kds.length && !hasCardsOrTables) {
     container.innerHTML = `
       ${goalHtml}
       <div class="empty-state">
@@ -906,7 +1011,10 @@ function renderStudyView() {
       const mKey = kdKey(ch.id, k.id);
       const isMastered = Boolean(app.progress.mastered[mKey] && app.progress.mastered[mKey].value);
       const isCollapsed = Boolean(app.collapsedKd[mKey]);
-      const searchHay = [k.code, k.title, k.module, ...(k.keywords || []), ...(k.points || []), k.quoteText || '', k.memoryTip || ''].join(' ').toLowerCase();
+      const tableText = getKaodianTables(k)
+        .map((t) => [t.title, ...(t.headers || []), ...(t.rows || []).flat()].join(' '))
+        .join(' ');
+      const searchHay = [k.code, k.title, k.module, ...(k.keywords || []), ...(k.points || []), tableText, k.quoteText || '', k.memoryTip || ''].join(' ').toLowerCase();
       return `
         ${modHtml}
         <article class="kd-card ${isCollapsed ? 'collapsed' : ''}" data-kd-card="${escapeHtml(mKey)}" data-kd-mod="${escapeHtml(k.module || '')}" data-search="${escapeHtml(searchHay)}">
@@ -1025,22 +1133,13 @@ function renderStudyView() {
       </div>
     `).join('');
 
-    let cmpHtml = '';
-    if (ch.compareTable && ch.compareTable.rows && ch.compareTable.rows.length) {
-      const ths = (ch.compareTable.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join('');
-      const trs = ch.compareTable.rows.map((row) =>
-        `<tr>${row.map((cell) => `<td>${/<[a-z]/i.test(cell) ? cell : renderClozeText(cell)}</td>`).join('')}</tr>`
-      ).join('');
-      cmpHtml = `
-        <div class="module-banner" style="margin-top:14px;">
-          <span class="m-tag">横向对照</span>
-          <span class="m-title">${escapeHtml(ch.compareTable.title || '高频易混考点一眼区分总表')}</span>
-        </div>
-        <div class="table-wrap">
-          <table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
-        </div>
-      `;
-    }
+    const cmpHtml = cmpTables.map((tbl, idx) => `
+      <div class="module-banner" style="margin-top:14px;">
+        <span class="m-tag">${cmpTables.length > 1 ? `对照总表 ${idx + 1}` : '横向对照'}</span>
+        <span class="m-title">${escapeHtml(tbl.title || '高频易混考点一眼区分总表')}</span>
+      </div>
+      ${buildStructuredTableHtml(tbl, false)}
+    `).join('');
 
     container.innerHTML = goalHtml + segHtml + fcToolbarHtml + fcHtml + cmpHtml;
 
@@ -1081,9 +1180,9 @@ function enhanceMobileTables(root) {
           td.classList.add('td-row-head');
         } else {
           td.classList.add('td-field');
-          if (/陷阱|易错|铁律|题眼/.test(label)) {
+          if (/陷阱|易错|铁律|题眼|禁令|避坑|口诀|区分/.test(label)) {
             td.classList.add('td-accent-warn');
-          } else if (/处罚|右侧/.test(label)) {
+          } else if (/处罚|罚则|右侧|责任|时限|依据|法条/.test(label)) {
             td.classList.add('td-accent-teal');
           }
         }
@@ -1099,8 +1198,8 @@ function applyStudyFontSize() {
 }
 
 // ---------- Wrong Book View (Restored Original Styling + List/Single Redo Modes) ----------
-function buildWrongCardHtml(entry, isSingleMode) {
-  const { key, chapterTitle, kind, q, rec } = entry;
+function buildWrongCardHtml(entry, isSingleMode, showSubjectBadge = false) {
+  const { key, chapterSubject, chapterTitle, kind, q, rec } = entry;
   const redo = app.wrongRedo[key] || { active: isSingleMode, chosen: [], graded: null };
   const ansSet = new Set((q.answer || '').split(''));
   const lastChosen = (rec.chosen || []).join('') || '未选';
@@ -1167,10 +1266,12 @@ function buildWrongCardHtml(entry, isSingleMode) {
         <span class="pill ${kind === 'past' ? 'pill-past-tag' : 'pill-practice-tag'}">${kind === 'past' ? '真题错题' : '练习错题'} · ${escapeHtml(q.label || '')}</span>
         <span class="pill ${q.type === 'multi' ? 'pill-multi' : 'pill-single'}">${q.type === 'multi' ? '多选' : '单选'}</span>
         <span class="pill pill-wrong">错 ${rec.wrongCount || 1} 次</span>
+        ${q.meta && /待核/.test(q.meta) ? `<span class="pill pill-verify">⚠ ${escapeHtml(q.meta)}</span>` : ''}
         <span class="wrong-last-ans">上次选：${escapeHtml(lastChosen)}</span>
       </div>
-      <div style="margin:-4px 0 10px;font-size:12.5px;color:var(--muted);">
-        ${escapeHtml(chapterTitle)}${q.meta ? ` · ${escapeHtml(q.meta)}` : ''}
+      <div style="margin:-4px 0 10px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${showSubjectBadge && chapterSubject ? `<span class="subj-badge ${getSubjectBadgeClass(chapterSubject)}">${escapeHtml(chapterSubject)}</span>` : ''}
+        <span>${escapeHtml(chapterTitle)}${q.meta && !/待核/.test(q.meta) ? ` · ${escapeHtml(q.meta)}` : ''}</span>
       </div>
       <div class="q-stem">${escapeHtml(q.stem)}</div>
       <div class="q-options">${optsHtml}</div>
@@ -1195,15 +1296,38 @@ function renderWrongView() {
   const allWrong = getWrongEntries();
   const byStatus = allWrong.filter((e) => (app.wrongStatus === 'solved' ? e.rec.solved : !e.rec.solved));
 
-  // Chapter/Day filter chips sorted by Day order
+  // Subject filter chips (shown only when >= 2 subjects have wrong questions)
+  const wrongSubjects = Array.from(new Set(byStatus.map((e) => e.chapterSubject || '法规'))).sort((a, b) => {
+    const ra = getSubjectRank(a);
+    const rb = getSubjectRank(b);
+    return ra !== rb ? ra - rb : a.localeCompare(b, 'zh-CN');
+  });
+  if (app.wrongSubject !== 'all' && !wrongSubjects.includes(app.wrongSubject)) {
+    app.wrongSubject = 'all';
+  }
+  const subjChipsHtml = wrongSubjects.length > 1 ? `
+    <div class="chip-row" style="margin-bottom:8px;">
+      <button class="chip ${app.wrongSubject === 'all' ? 'active' : ''}" data-wsubj="all">全部科目 (${byStatus.length})</button>
+      ${wrongSubjects.map((s) => {
+        const cnt = byStatus.filter((e) => (e.chapterSubject || '法规') === s).length;
+        return `<button class="chip ${app.wrongSubject === s ? 'active' : ''}" data-wsubj="${escapeHtml(s)}">${escapeHtml(s)} (${cnt})</button>`;
+      }).join('')}
+    </div>
+  ` : '';
+
+  const bySubject = app.wrongSubject === 'all'
+    ? byStatus
+    : byStatus.filter((e) => (e.chapterSubject || '法规') === app.wrongSubject);
+
+  // Chapter/Day filter chips sorted by subject + Day order
   const chapterMap = new Map();
   const visibleChapters = getVisibleChapters();
   visibleChapters.forEach((ch) => {
-    if (byStatus.some((e) => e.chapterId === ch.id)) {
+    if (bySubject.some((e) => e.chapterId === ch.id)) {
       chapterMap.set(ch.id, getChapterDisplay(ch).fullLabel);
     }
   });
-  byStatus.forEach((e) => {
+  bySubject.forEach((e) => {
     if (!chapterMap.has(e.chapterId)) chapterMap.set(e.chapterId, e.chapterTitle);
   });
 
@@ -1211,17 +1335,17 @@ function renderWrongView() {
     app.wrongChapter = 'all';
   }
 
-  const chipsHtml = chapterMap.size > 1 ? `
+  const chipsHtml = subjChipsHtml + (chapterMap.size > 1 ? `
     <div class="chip-row">
-      <button class="chip ${app.wrongChapter === 'all' ? 'active' : ''}" data-wch="all">全部 (${byStatus.length})</button>
+      <button class="chip ${app.wrongChapter === 'all' ? 'active' : ''}" data-wch="all">全部 (${bySubject.length})</button>
       ${Array.from(chapterMap.entries()).map(([cid, ctitle]) => {
-        const cnt = byStatus.filter((e) => e.chapterId === cid).length;
-        return `<button class="chip ${app.wrongChapter === cid ? 'active' : ''}" data-wch="${escapeHtml(cid)}">${escapeHtml(ctitle)} (${cnt})</button>`;
+        const cnt = bySubject.filter((e) => e.chapterId === cid).length;
+        return `<button class="chip chip-ellipsis ${app.wrongChapter === cid ? 'active' : ''}" data-wch="${escapeHtml(cid)}">${escapeHtml(ctitle)} (${cnt})</button>`;
       }).join('')}
     </div>
-  ` : '';
+  ` : '');
 
-  const shown = app.wrongChapter === 'all' ? byStatus : byStatus.filter((e) => e.chapterId === app.wrongChapter);
+  const shown = app.wrongChapter === 'all' ? bySubject : bySubject.filter((e) => e.chapterId === app.wrongChapter);
 
   if (!shown.length) {
     bottomBar.classList.add('hidden');
@@ -1234,6 +1358,9 @@ function renderWrongView() {
         <p class="empty-sub">${app.wrongStatus === 'solved' ? '在错题本里复盘掌握后，点「已攻克」就会汇总到这里' : '每天刷题核对后，答错或漏选的题都会自动汇总到这里，永久保留'}</p>
       </div>
     `;
+    container.querySelectorAll('[data-wsubj]').forEach((chip) => {
+      chip.onclick = () => { app.wrongSubject = chip.dataset.wsubj; app.wrongChapter = 'all'; app.wrongIndex = 0; renderWrongView(); };
+    });
     container.querySelectorAll('[data-wch]').forEach((chip) => {
       chip.onclick = () => { app.wrongChapter = chip.dataset.wch; app.wrongIndex = 0; renderWrongView(); };
     });
@@ -1254,7 +1381,7 @@ function renderWrongView() {
         <button class="sheet-trigger-btn" id="btnWrongGrid">错题卡</button>
       </div>
     `;
-    container.innerHTML = chipsHtml + progressHtml + buildWrongCardHtml(entry, true);
+    container.innerHTML = chipsHtml + progressHtml + buildWrongCardHtml(entry, true, wrongSubjects.length > 1);
 
     if (app.activeTab === 'wrong') {
       bottomBar.classList.remove('hidden');
@@ -1293,7 +1420,7 @@ function renderWrongView() {
         </div>
       </div>
     `;
-    const cardsHtml = shown.map((entry) => buildWrongCardHtml(entry, false)).join('');
+    const cardsHtml = shown.map((entry) => buildWrongCardHtml(entry, false, wrongSubjects.length > 1)).join('');
     container.innerHTML = chipsHtml + toolbarHtml + cardsHtml;
 
     container.querySelector('#btnWrongExpAll').onclick = () => {
@@ -1362,6 +1489,10 @@ function openWrongGridSheet(shown) {
 }
 
 function bindWrongEvents(container, shown) {
+  container.querySelectorAll('[data-wsubj]').forEach((chip) => {
+    chip.onclick = () => { app.wrongSubject = chip.dataset.wsubj; app.wrongChapter = 'all'; app.wrongIndex = 0; renderWrongView(); };
+  });
+
   container.querySelectorAll('[data-wch]').forEach((chip) => {
     chip.onclick = () => { app.wrongChapter = chip.dataset.wch; app.wrongIndex = 0; renderWrongView(); };
   });
@@ -1469,7 +1600,7 @@ function openGeminiPromptPreviewSheet() {
 }
 
 // ---------- Library & Sync View ----------
-function buildLibraryChapterRowHtml(ch) {
+function buildLibraryChapterRowHtml(ch, showSubjectBadge = false) {
   const disp = getChapterDisplay(ch);
   const stats = getChapterStats(ch);
   const isCurrent = ch.id === app.meta.activeChapterId;
@@ -1483,6 +1614,7 @@ function buildLibraryChapterRowHtml(ch) {
     <div class="chapter-item">
       <div class="chapter-item-info" data-jump-ch="${escapeHtml(ch.id)}" style="cursor:pointer;">
         <div class="chapter-title-row">
+          ${showSubjectBadge ? `<span class="subj-badge ${getSubjectBadgeClass(disp.subject)}">${escapeHtml(disp.subject)}</span>` : ''}
           ${disp.dayBadge ? `<span class="day-badge">${escapeHtml(disp.dayBadge)}</span>` : ''}
           <div class="chapter-item-title">${isCurrent ? '● ' : ''}${escapeHtml(disp.displayTitle)}</div>
         </div>
@@ -1499,18 +1631,36 @@ function buildLibraryChapterRowHtml(ch) {
 function renderLibraryView() {
   const container = document.getElementById('view-library');
   const cfg = app.meta.syncConfig;
-  const chapters = getVisibleChapters();
+  const allChapters = getVisibleChapters();
+  const subjects = getDistinctSubjects(allChapters);
+  const multiSubject = subjects.length > 1;
+  if (app.librarySubject !== 'all' && !subjects.includes(app.librarySubject)) {
+    app.librarySubject = 'all';
+  }
+  const chapters = (multiSubject && app.librarySubject !== 'all')
+    ? allChapters.filter((c) => getChapterSubject(c) === app.librarySubject)
+    : allChapters;
   const dailyList = chapters.filter((c) => typeof c.day === 'number' && c.day > 0);
   const otherList = chapters.filter((c) => !(typeof c.day === 'number' && c.day > 0));
+
+  const libSubjectChipsHtml = multiSubject ? `
+    <div class="chip-row" style="margin-bottom:10px;">
+      <button class="chip ${app.librarySubject === 'all' ? 'active' : ''}" data-lib-subj="all">全部 (${allChapters.length})</button>
+      ${subjects.map((s) => {
+        const cnt = allChapters.filter((c) => getChapterSubject(c) === s).length;
+        return `<button class="chip ${app.librarySubject === s ? 'active' : ''}" data-lib-subj="${escapeHtml(s)}">${escapeHtml(s)} (${cnt})</button>`;
+      }).join('')}
+    </div>
+  ` : '';
 
   let chapterListHtml = '';
   if (dailyList.length) {
     chapterListHtml += `<div class="picker-group-label">每日学习任务（按 Day 排序 · 历史记录永久保留）</div>`;
-    chapterListHtml += dailyList.map(buildLibraryChapterRowHtml).join('');
+    chapterListHtml += dailyList.map((c) => buildLibraryChapterRowHtml(c, multiSubject)).join('');
   }
   if (otherList.length) {
     if (dailyList.length) chapterListHtml += `<div class="picker-group-label" style="margin-top:14px;">章节题库</div>`;
-    chapterListHtml += otherList.map(buildLibraryChapterRowHtml).join('');
+    chapterListHtml += otherList.map((c) => buildLibraryChapterRowHtml(c, multiSubject)).join('');
   }
 
   container.innerHTML = `
@@ -1581,8 +1731,9 @@ function renderLibraryView() {
     <!-- Card 3: Saved Daily Tasks & Chapters -->
     <div class="lib-card">
       <div class="lib-card-head">
-        <h2 class="lib-card-title">已保存任务与章节 (${chapters.length})</h2>
+        <h2 class="lib-card-title">已保存任务与章节 (${allChapters.length})</h2>
       </div>
+      ${libSubjectChipsHtml}
       <div>${chapterListHtml || '<p class="helper-note">暂无章节</p>'}</div>
     </div>
 
@@ -1618,6 +1769,14 @@ function renderLibraryView() {
       <p class="helper-note">不联网时也可把所有天数题库和错题保存成一个文件存到手机「文件」App。</p>
     </div>
   `;
+
+  // Bind Library subject filter chips
+  container.querySelectorAll('[data-lib-subj]').forEach((chip) => {
+    chip.onclick = () => {
+      app.librarySubject = chip.dataset.libSubj;
+      renderLibraryView();
+    };
+  });
 
   // Bind Study Font Size selector
   container.querySelectorAll('[data-study-font-pick]').forEach((btn) => {
@@ -1754,7 +1913,7 @@ async function handleSyncNow() {
 }
 
 // ---------- Sheets: Day/Chapter Picker, Paste Import, Add Question, Sync Config ----------
-function buildPickerItemHtml(ch) {
+function buildPickerItemHtml(ch, showSubjectBadge = false) {
   const disp = getChapterDisplay(ch);
   const stats = getChapterStats(ch);
   const active = ch.id === app.meta.activeChapterId;
@@ -1768,6 +1927,7 @@ function buildPickerItemHtml(ch) {
     <button class="picker-item ${active ? 'active' : ''}" data-pick-ch="${escapeHtml(ch.id)}">
       <div class="picker-item-left">
         <div class="picker-item-top">
+          ${showSubjectBadge ? `<span class="subj-badge ${getSubjectBadgeClass(disp.subject)}">${escapeHtml(disp.subject)}</span>` : ''}
           ${disp.dayBadge ? `<span class="day-badge">${escapeHtml(disp.dayBadge)}</span>` : ''}
           <span class="picker-item-title">${escapeHtml(disp.displayTitle)}</span>
         </div>
@@ -1783,7 +1943,15 @@ function buildPickerItemHtml(ch) {
 }
 
 function openChapterPickerSheet() {
-  const chapters = getVisibleChapters();
+  const allChapters = getVisibleChapters();
+  const subjects = getDistinctSubjects(allChapters);
+  const multiSubject = subjects.length > 1;
+  if (app.pickerSubject !== 'all' && !subjects.includes(app.pickerSubject)) {
+    app.pickerSubject = 'all';
+  }
+  const chapters = (multiSubject && app.pickerSubject !== 'all')
+    ? allChapters.filter((c) => getChapterSubject(c) === app.pickerSubject)
+    : allChapters;
   const dailyList = chapters.filter((c) => typeof c.day === 'number' && c.day > 0);
   const otherList = chapters.filter((c) => !(typeof c.day === 'number' && c.day > 0));
 
@@ -1793,13 +1961,25 @@ function openChapterPickerSheet() {
     </button>
   `;
 
+  if (multiSubject) {
+    bodyHtml += `
+      <div class="chip-row" style="margin-bottom:10px;">
+        <button class="chip ${app.pickerSubject === 'all' ? 'active' : ''}" data-pick-subj="all">全部 (${allChapters.length})</button>
+        ${subjects.map((s) => {
+          const cnt = allChapters.filter((c) => getChapterSubject(c) === s).length;
+          return `<button class="chip ${app.pickerSubject === s ? 'active' : ''}" data-pick-subj="${escapeHtml(s)}">${escapeHtml(s)} (${cnt})</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
   if (dailyList.length) {
     bodyHtml += `<div class="picker-group-label">每日任务（按 Day 排布）</div>`;
-    bodyHtml += dailyList.map(buildPickerItemHtml).join('');
+    bodyHtml += dailyList.map((c) => buildPickerItemHtml(c, multiSubject)).join('');
   }
   if (otherList.length) {
     bodyHtml += `<div class="picker-group-label">${dailyList.length ? '章节题库' : '已有章节'}</div>`;
-    bodyHtml += otherList.map(buildPickerItemHtml).join('');
+    bodyHtml += otherList.map((c) => buildPickerItemHtml(c, multiSubject)).join('');
   }
 
   openSheet('切换每日任务 / 章节', bodyHtml, (body) => {
@@ -1807,6 +1987,12 @@ function openChapterPickerSheet() {
       closeSheet();
       handleQuickClipboardImport();
     };
+    body.querySelectorAll('[data-pick-subj]').forEach((chip) => {
+      chip.onclick = () => {
+        app.pickerSubject = chip.dataset.pickSubj;
+        openChapterPickerSheet();
+      };
+    });
     body.querySelectorAll('[data-pick-ch]').forEach((btn) => {
       btn.onclick = async () => {
         app.meta.activeChapterId = btn.dataset.pickCh;
@@ -1822,9 +2008,10 @@ function openChapterPickerSheet() {
 function openPasteImportSheet(initialText = '') {
   const existingChapters = getVisibleChapters();
   const nextSuggestedDay = existingChapters.reduce((max, c) => (typeof c.day === 'number' && c.day > max ? c.day : max), 0) + 1;
-  const mergeOpts = existingChapters.map((c) =>
-    `<option value="${escapeHtml(c.id)}">${escapeHtml(getChapterDisplay(c).fullLabel)}</option>`
-  ).join('');
+  const mergeOpts = existingChapters.map((c) => {
+    const d = getChapterDisplay(c);
+    return `<option value="${escapeHtml(c.id)}">[${escapeHtml(d.subject)}] ${escapeHtml(d.fullLabel)}</option>`;
+  }).join('');
 
   let fillFromText = () => {};
 
@@ -1835,13 +2022,22 @@ function openPasteImportSheet(initialText = '') {
     <div id="importPreviewBox"></div>
     <div id="importMetaEditor" style="display:none;">
       <div class="import-meta-grid">
-        <div style="width:92px;">
+        <div style="width:104px;">
+          <label class="field-label">科目</label>
+          <select class="select-input" id="impSubject">
+            <option value="法规">法规</option>
+            <option value="合同">合同</option>
+            <option value="目标控制">目标控制</option>
+            <option value="案例">案例</option>
+          </select>
+        </div>
+        <div style="width:84px;">
           <label class="field-label">Day 天数</label>
           <input type="number" min="1" class="text-input" id="impDayNum" placeholder="${nextSuggestedDay}" />
         </div>
         <div style="flex:1;min-width:0;">
           <label class="field-label">章节 / 今日标题</label>
-          <input type="text" class="text-input" id="impChapterTitle" placeholder="例如：第一章 建设工程监理制度" />
+          <input type="text" class="text-input" id="impChapterTitle" placeholder="例如：第二章 招标投标法" />
         </div>
       </div>
       ${existingChapters.length ? `
@@ -1862,6 +2058,7 @@ function openPasteImportSheet(initialText = '') {
     const area = body.querySelector('#pasteImportArea');
     const preview = body.querySelector('#importPreviewBox');
     const metaEditor = body.querySelector('#importMetaEditor');
+    const subjectSelect = body.querySelector('#impSubject');
     const dayInput = body.querySelector('#impDayNum');
     const titleInput = body.querySelector('#impChapterTitle');
     const mergeSelect = body.querySelector('#impMergeTarget');
@@ -1880,14 +2077,27 @@ function openPasteImportSheet(initialText = '') {
         const rCnt = parsedChapter.past.length;
         const kCnt = parsedChapter.kaodian.length;
         const fCnt = parsedChapter.flashcards.length;
+        const tCnt = getCompareTables(parsedChapter).length +
+          parsedChapter.kaodian.reduce((sum, k) => sum + getKaodianTables(k).length, 0);
         const srcBadge = parsedChapter.importSource === 'text'
           ? '（已自动兼容识别纯文本试题）'
           : '（标准 JSON 完整解析）';
+        const disp = getChapterDisplay(parsedChapter);
         preview.innerHTML = `<div class="import-preview">
-          已识别：<strong>${escapeHtml(getChapterDisplay(parsedChapter).fullLabel)}</strong> ${srcBadge}<br/>
-          练习 ${pCnt} 题 · 真题 ${rCnt} 题 · 考点 ${kCnt} 个 · 闪卡 ${fCnt} 张
+          已识别：[${escapeHtml(disp.subject)}] <strong>${escapeHtml(disp.fullLabel)}</strong> ${srcBadge}<br/>
+          练习 ${pCnt} 题 · 真题 ${rCnt} 题 · 考点 ${kCnt} 个 · 闪卡 ${fCnt} 张${tCnt ? ` · 表格 ${tCnt} 张` : ''}
         </div>`;
         metaEditor.style.display = '';
+        if (subjectSelect) {
+          const normSubj = disp.subject;
+          if (!Array.from(subjectSelect.options).some((o) => o.value === normSubj)) {
+            const opt = document.createElement('option');
+            opt.value = normSubj;
+            opt.textContent = normSubj;
+            subjectSelect.appendChild(opt);
+          }
+          subjectSelect.value = normSubj;
+        }
         dayInput.value = parsedChapter.day || nextSuggestedDay;
         titleInput.value = parsedChapter.title || parsedChapter.chapter || '';
         confirmBtn.disabled = false;
@@ -1914,12 +2124,22 @@ function openPasteImportSheet(initialText = '') {
       const modeRadio = body.querySelector('input[name="impMode"]:checked');
       const mode = modeRadio ? modeRadio.value : 'new';
 
+      const customSubject = subjectSelect ? subjectSelect.value : parsedChapter.subject;
       const customDay = parseInt(dayInput.value, 10);
       const customTitle = titleInput.value.trim() || parsedChapter.title;
+      const finalDay = Number.isFinite(customDay) && customDay > 0 ? customDay : parsedChapter.day;
+      const dayOrSubjChanged = finalDay !== parsedChapter.day || customSubject !== parsedChapter.subject;
+      let nextId = parsedChapter.id;
+      if (finalDay && (dayOrSubjChanged || /^task_/.test(nextId))) {
+        const prefix = getSubjectCodePrefix(customSubject);
+        nextId = `${prefix}_day${String(finalDay).padStart(2, '0')}_${Date.now().toString(36).slice(-4)}`;
+      }
       const prepared = {
         ...parsedChapter,
-        day: Number.isFinite(customDay) && customDay > 0 ? customDay : parsedChapter.day,
-        dayLabel: Number.isFinite(customDay) && customDay > 0 ? `Day ${customDay}` : parsedChapter.dayLabel,
+        id: nextId,
+        subject: customSubject,
+        day: finalDay,
+        dayLabel: finalDay ? `Day ${finalDay}` : parsedChapter.dayLabel,
         title: customTitle,
         chapter: parsedChapter.chapter || customTitle
       };
@@ -2218,7 +2438,8 @@ window.selectMiniOpt = function (tqId, key, isMulti) {
 window.checkMiniQ = function (tqId, ans) {
   const box = document.getElementById(tqId);
   if (!box) return;
-  const chosen = Array.from(box.querySelectorAll('.mini-opt.selected')).map((o) => o.dataset.key).sort().join('');
+  const chosenArr = Array.from(box.querySelectorAll('.mini-opt.selected')).map((o) => o.dataset.key).sort();
+  const chosen = chosenArr.join('');
   const statusEl = document.getElementById(tqId + '_status');
   if (!chosen) {
     if (statusEl) { statusEl.textContent = '请先选择选项'; statusEl.style.color = 'var(--amber)'; }
@@ -2234,6 +2455,9 @@ window.checkMiniQ = function (tqId, ans) {
     if (chosen === ans) {
       statusEl.textContent = '✅ 回答正确！';
       statusEl.style.color = 'var(--green)';
+    } else if (ans.length > 1 && chosenArr.every((k) => ansSet.has(k))) {
+      statusEl.textContent = `◐ 少选得分（+${chosenArr.length * 0.5}/2分，正确答案：${ans}）`;
+      statusEl.style.color = 'var(--amber)';
     } else {
       statusEl.textContent = `❌ 你选了 ${chosen}，正确答案：${ans}`;
       statusEl.style.color = 'var(--red)';
